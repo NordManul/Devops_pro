@@ -1,0 +1,46 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+.env
+
+# --- Данные: НЕ коммитим реальную историю браузера и трафик (приватность) ---
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+
+# Копии реальных SQLite-баз браузера
+*history_copy*.sqlite
+*History*
+*places.sqlite*
+
+# Логи mitmproxy
+*.mitm
+proxy_log*.json
+proxy_log*.csv
+
+# --- Модели (большие бинарники, храним отдельно от git) ---
+models/*.pkl
+models/*.joblib
+!models/.gitkeep
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- OS / IDE ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- mitmproxy сертификаты (НИКОГДА не коммитить приватные ключи) ---
+*.pem
+*.p12
+mitmproxy-ca*
