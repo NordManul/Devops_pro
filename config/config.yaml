@@ -1,0 +1,59 @@
+# Конфигурация проекта Browser Threat Detector
+# Все настраиваемые пути и параметры — в одном месте.
+# Логика кода НЕ хранится здесь, только значения.
+
+paths:
+  # --- Сырые данные ---
+  raw_history_db: "data/raw/history_copy.sqlite"      # копия истории браузера
+  raw_proxy_log: "data/raw/proxy_log.json"             # лог mitmproxy
+
+  # --- Промежуточные данные ---
+  interim_dir: "data/interim"
+
+  # --- Обработанные данные (готовые для модели) ---
+  processed_dir: "data/processed"
+  train_csv: "data/processed/train.csv"
+  test_csv: "data/processed/test.csv"
+
+  # --- Внешние датасеты ---
+  external_dataset: "data/external/malicious_urls.csv" # PhishTank / Kaggle
+
+  # --- Модели ---
+  model_output: "models/model.pkl"
+
+detection:
+  # Порог: домен считается подозрительным, если младше N дней
+  domain_age_threshold_days: 30
+
+  # Ключевые слова, часто встречающиеся в фишинговых URL
+  suspicious_keywords:
+    - "login"
+    - "verify"
+    - "secure"
+    - "account"
+    - "bank"
+    - "update"
+
+  # Известные сокращатели ссылок (для проверки redirect_chain)
+  url_shorteners:
+    - "bit.ly"
+    - "tinyurl.com"
+    - "t.co"
+    - "goo.gl"
+
+model:
+  # Доля данных, отводимая под test-выборку
+  test_size: 0.2
+
+  # Фиксированное зерно случайности — для воспроизводимости результатов
+  random_state: 42
+
+  # Порог вероятности, начиная с которого URL считается опасным
+  prediction_threshold: 0.5
+
+whois:
+  # Задержка между WHOIS-запросами (секунды), чтобы не упереться в rate limit
+  request_delay_seconds: 1.0
+
+  # Таймаут одного WHOIS-запроса
+  timeout_seconds: 5
