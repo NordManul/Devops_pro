@@ -1,0 +1,24 @@
+# --- Работа с данными ---
+pandas>=2.2
+numpy>=1.26
+
+# --- Перехват и логирование HTTP(S)-трафика ---
+mitmproxy>=10.3
+
+# --- Признаки URL/домена ---
+tldextract>=5.1
+python-whois>=0.9
+
+# --- Machine Learning ---
+scikit-learn>=1.5
+xgboost>=2.0
+
+# --- Визуализация ---
+streamlit>=1.37
+matplotlib>=3.9
+plotly>=5.22
+
+# --- Общее ---
+python-dateutil>=2.9
+requests>=2.32
+pyyaml>=6.0
