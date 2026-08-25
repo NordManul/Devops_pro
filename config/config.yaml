@@ -4,10 +4,10 @@
 
 paths:
   # --- Сырые данные ---
-  raw_history_db: "data/raw/history_copy.sqlite"      # копия истории браузера
+  raw_history_db: "data/raw/history_copy.sqlite"     # копия истории браузера
   raw_proxy_log: "data/raw/proxy_log.json"             # лог mitmproxy
 
-  # --- Промежуточные данные ---
+  # --- Промежуточные даннеые ---
   interim_dir: "data/interim"
 
   # --- Обработанные данные (готовые для модели) ---
