@@ -3,11 +3,13 @@
 # Логика кода НЕ хранится здесь, только значения.
 
 paths:
+  domain_baseline: "data/processed/domain_baseline.json"
+
   # --- Сырые данные ---
   raw_history_db: "data/raw/history_copy.sqlite"     # копия истории браузера
-  raw_proxy_log: "data/raw/proxy_log.json"             # лог mitmproxy
+  raw_proxy_log: "data/raw/proxy_log.jsonl"          # лог mitmproxy
 
-  # --- Промежуточные даннеые ---
+  # --- Промежуточные данные ---
   interim_dir: "data/interim"
 
   # --- Обработанные данные (готовые для модели) ---
@@ -51,9 +53,22 @@ model:
   # Порог вероятности, начиная с которого URL считается опасным
   prediction_threshold: 0.5
 
+baseline:
+  # Минимальное число наблюдений домена, чтобы считать его baseline надёжным.
+  # Домены с меньшим числом визитов помечаются как "недостаточно данных"
+  # вместо того, чтобы давать ложную уверенность.
+  min_observations: 8
+
 whois:
   # Задержка между WHOIS-запросами (секунды), чтобы не упереться в rate limit
   request_delay_seconds: 1.0
 
   # Таймаут одного WHOIS-запроса
   timeout_seconds: 5
+
+burst_rule:
+  min_requests_for_burst_alert: 8
+  burst_window_seconds: 60
+  min_samples_for_regularity: 8
+  max_cv_for_beacon: 0.15
+  min_beacon_interval_seconds: 1.0
