@@ -1,21 +1,20 @@
 """
 Часть 1 (правила) — детекция стопроцентно очевидных временных паттернов:
-  1. Всплеск запросов к домену, которого НЕТ в твоей долгосрочной истории
-     браузера — типично для автоматизированной атаки/скрипта, а не для
-     обычного сайта, которым ты реально пользуешься.
-  2. Идеально регулярные интервалы запросов к такому же незнакомому
-     домену — классический паттерн C2-маячка вредоносного ПО.
+  1. Всплеск запросов к домену, который НЕ знаком системе.
+  2. Идеально регулярные интервалы запросов к незнакомому домену
+     (C2-маячок).
 
-ВАЖНЫЙ ДИЗАЙН-ВЫБОР: "знакомость" домена берётся НЕ из счётчика внутри
-текущей proxy-сессии (это не работает — при быстром всплеске счётчик
-"знакомости" растёт вместе с самой атакой и запутывает логику уже
-через несколько запросов), а из ДОЛГОСРОЧНОЙ истории браузера
-(history.csv из parse_history.py, обычно месяцы данных). Домен, который
-ты реально посещал раньше (видеостриминг, соцсети, рабочие сайты) —
-будет в истории. Домен атаки — почти наверняка нет.
+"Знакомость" домена определяется ДВУМЯ источниками одновременно:
+  1. Долгосрочная история браузера (history.csv) — прямая навигация.
+  2. Надёжный baseline из domain_baseline.json (confidence=="reliable",
+     обычно >= 8 наблюдений) — фоновые CDN/API/аналитические домены,
+     которые страницы подгружают сами, но которые НЕ фиксируются
+     в истории навигации (история пишет только то, что открыл вручную
+     ты сам, а не десятки поддоменов, которые страница дёргает в фоне).
 
-Отличие от ML-слоя (pattern_features.py): здесь чёткий детерминированный
-порог, а не оценка риска — как и с IP/сертификатом в domain_baseline.py.
+Без второго источника правило массово ложно срабатывает на полностью
+легитимных фоновых ресурсах (thumb.wikimedia.org, github.githubassets.com,
+sec.api.browser.yandex.ru и т.п.) — это подтверждено на реальном трафике.
 
 Запуск (из корня проекта):
     python src/browser_threat_detector/rules/burst_rule.py
@@ -34,18 +33,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from browser_threat_detector.utils.io import load_config
 
 
-def load_known_domains(history_csv_path: str) -> set:
-    """
-    Загружает множество доменов из долгосрочной истории браузера
-    (файл, который создаёт parse_history.py). Если файла нет — вернёт
-    пустое множество, и правило будет считать ВСЕ домены незнакомыми
-    (консервативно, но лучше явно предупредить об этом).
-    """
+def load_known_domains_from_history(history_csv_path: str) -> set:
+    """Загружает домены из долгосрочной истории браузера (parse_history.py)."""
     path = Path(history_csv_path)
     if not path.exists():
-        print(f"ПРЕДУПРЕЖДЕНИЕ: файл истории {history_csv_path} не найден. "
-              f"Правило будет считать все домены незнакомыми — "
-              f"сначала запусти parse_history.py для точности.")
+        print(f"ПРЕДУПРЕЖДЕНИЕ: файл истории {history_csv_path} не найден.")
         return set()
 
     domains = set()
@@ -57,6 +49,27 @@ def load_known_domains(history_csv_path: str) -> set:
                 domains.add(domain)
 
     return domains
+
+
+def load_known_domains_from_baseline(baseline_json_path: str) -> set:
+    """
+    Загружает домены с надёжным baseline (confidence=="reliable") из
+    domain_baseline.json — это домены, которые proxy-лог видел достаточно
+    много раз, даже если их никогда не было в прямой истории навигации.
+    """
+    path = Path(baseline_json_path)
+    if not path.exists():
+        print(f"ПРЕДУПРЕЖДЕНИЕ: файл baseline {baseline_json_path} не найден "
+              f"(запусти сначала domain_baseline.py).")
+        return set()
+
+    with open(path, "r", encoding="utf-8") as f:
+        baseline = json.load(f)
+
+    return {
+        host for host, data in baseline.items()
+        if data.get("confidence") == "reliable"
+    }
 
 
 def load_proxy_log(log_path: str) -> list:
@@ -88,12 +101,6 @@ def _new_host_state() -> dict:
 
 
 def check_event(host_state: dict, event: dict, is_known_domain: bool, config: dict) -> list:
-    """
-    Проверяет событие на всплеск/регулярность, но ТОЛЬКО если домен
-    отсутствует в долгосрочной истории браузера (is_known_domain=False).
-    Для знакомых доменов правило вообще не срабатывает — сколько бы
-    запросов они ни генерировали.
-    """
     if is_known_domain:
         return []
 
@@ -123,7 +130,7 @@ def check_event(host_state: dict, event: dict, is_known_domain: bool, config: di
             "type": "unknown_domain_burst",
             "reason": (
                 f"{requests_in_window} запросов за {burst_window_seconds}с к домену, "
-                f"который отсутствует в истории браузера"
+                f"который отсутствует и в истории браузера, и в надёжном baseline"
             ),
         })
 
@@ -139,8 +146,7 @@ def check_event(host_state: dict, event: dict, is_known_domain: bool, config: di
                     "type": "unknown_domain_beacon",
                     "reason": (
                         f"Идеально регулярные запросы (интервал ~{interval_mean:.1f}с, "
-                        f"разброс {cv:.3f}) к домену, отсутствующему в истории браузера "
-                        f"— похоже на C2-маячок"
+                        f"разброс {cv:.3f}) к незнакомому домену — похоже на C2-маячок"
                     ),
                 })
 
@@ -189,9 +195,11 @@ def run_chronological_pass(events: list, known_domains: set, config: dict) -> li
     return alerts
 
 
-def summarize(alerts: list, known_domains: set) -> None:
-    print(f"\nДоменов в долгосрочной истории (считаются 'знакомыми'): {len(known_domains)}")
-    print(f"Обнаружено алертов: {len(alerts)}")
+def summarize(alerts: list, known_domains: set, history_count: int, baseline_count: int) -> None:
+    print(f"\nДоменов из истории браузера: {history_count}")
+    print(f"Доменов из надёжного baseline (proxy-лог): {baseline_count}")
+    print(f"Итого уникальных 'знакомых' доменов: {len(known_domains)}")
+    print(f"\nОбнаружено алертов: {len(alerts)}")
     for a in alerts:
         print(f"\n  [{a['timestamp']}] {a['host']}")
         print(f"    URL: {a['url']}")
@@ -204,10 +212,16 @@ def main():
 
     log_path = config["paths"]["raw_proxy_log"]
     history_path = str(Path(config["paths"]["processed_dir"]) / "history.csv")
+    baseline_path = str(Path(config["paths"]["processed_dir"]) / "domain_baseline.json")
     output_path = Path(config["paths"]["processed_dir"]) / "burst_rule_alerts.json"
 
     print(f"Читаю долгосрочную историю браузера из: {history_path}")
-    known_domains = load_known_domains(history_path)
+    history_domains = load_known_domains_from_history(history_path)
+
+    print(f"Читаю надёжный baseline из: {baseline_path}")
+    baseline_domains = load_known_domains_from_baseline(baseline_path)
+
+    known_domains = history_domains | baseline_domains
 
     print(f"Читаю proxy-лог из: {log_path}")
     events = load_proxy_log(log_path)
@@ -215,7 +229,7 @@ def main():
 
     alerts = run_chronological_pass(events, known_domains, config)
 
-    summarize(alerts, known_domains)
+    summarize(alerts, known_domains, len(history_domains), len(baseline_domains))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
