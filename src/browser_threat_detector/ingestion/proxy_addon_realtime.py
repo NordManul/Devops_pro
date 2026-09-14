@@ -44,7 +44,7 @@ from mitmproxy import http, ctx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from browser_threat_detector.rules.url_features import extract_url_features
+from browser_threat_detector.features.url_features import extract_url_features
 from browser_threat_detector.rules.domain_baseline import (
     extract_issuer_organization,
     is_reputable_ca,
@@ -72,6 +72,8 @@ class RealtimeThreatDetector:
         self.output_path = Path("data/raw/proxy_log.jsonl")
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
 
+        self.alerts_path = Path("data/raw/security_alerts.jsonl")
+
         self.layer1_pipeline = self._load_layer1_model()
         self.known_domains = self._load_known_domains()
         self.domain_baseline = self._load_domain_baseline()
@@ -89,6 +91,23 @@ class RealtimeThreatDetector:
         self.total_alerts_layer1 = 0
         self.total_alerts_rules_cert = 0
         self.total_alerts_rules_burst = 0
+
+    def _write_alert(self, alert_type: str, severity: str, host: str, url: str, reason: str) -> None:
+        """
+        Пишет тревогу в отдельный структурированный файл (JSON Lines) —
+        именно его читает watch_security_console.py для живого
+        отображения, не смешиваясь с шумным выводом самого mitmdump.
+        """
+        alert = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "type": alert_type,      # "layer1" | "ip_cert" | "burst_beacon"
+            "severity": severity,     # "high" (пока только high в этом инкременте)
+            "host": host,
+            "url": url,
+            "reason": reason,
+        }
+        with open(self.alerts_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(alert, ensure_ascii=False) + "\n")
 
     def _load_layer1_model(self):
         model_path = Path("models/model.pkl")
@@ -137,10 +156,26 @@ class RealtimeThreatDetector:
     # ------------------------------------------------------------------
     # Слой 1 — проверка по тексту URL
     # ------------------------------------------------------------------
-    def check_layer1(self, url: str) -> dict:
-        """Возвращает {'is_alert': bool, 'phishing_probability': float} или None,
-        если модель не загружена."""
+    def check_layer1(self, url: str, sec_fetch_dest: str = None) -> dict:
+        """
+        Возвращает {'is_alert': bool, 'phishing_probability': float} или
+        None, если модель не загружена ИЛИ это не навигация (а фоновый
+        запрос — картинка/скрипт/API-вызов).
+
+        ВАЖНО: проверяем только настоящую навигацию (Sec-Fetch-Dest:
+        document — человек реально перешёл по этому URL), а не КАЖДЫЙ
+        фоновый запрос страницы. Причина: обучающий датасет (PhiUSIIL)
+        состоит из URL, на которые люди реально заходят, а не из
+        внутренних API/телеметрия-путей — такие пути модель никогда не
+        видела и путает их техническую сложность с фишингом, давая
+        массу ложных тревог на полностью безобидных фоновых запросах.
+        """
         if self.layer1_pipeline is None:
+            return None
+
+        # Если заголовок явно говорит "это не документ" — пропускаем
+        # (фоновый запрос, не то, на что действительно "перешёл" человек)
+        if sec_fetch_dest is not None and sec_fetch_dest != "document":
             return None
 
         import pandas as pd
@@ -279,31 +314,27 @@ class RealtimeThreatDetector:
                 pass
 
         # --- Слой 1 ---
-        layer1_result = self.check_layer1(url)
+        sec_fetch_dest = request.headers.get("sec-fetch-dest")
+        layer1_result = self.check_layer1(url, sec_fetch_dest)
         if layer1_result and layer1_result["is_alert"]:
             self.total_alerts_layer1 += 1
-            ctx.log.alert(
-                f"[ТРЕВОГА — Слой 1] {url}\n"
-                f"    Вероятность фишинга: {layer1_result['phishing_probability']:.0%}"
-            )
+            reason = f"Вероятность фишинга: {layer1_result['phishing_probability']:.0%}"
+            ctx.log.alert(f"[ТРЕВОГА — Слой 1] {url}\n    {reason}")
+            self._write_alert("layer1", "high", host, url, reason)
 
         # --- Правила: IP/сертификат ---
         ip_cert_result = self.check_ip_cert(host, server_ip, cert_issuer)
         if ip_cert_result and ip_cert_result["is_alert"]:
             self.total_alerts_rules_cert += 1
-            ctx.log.alert(
-                f"[ТРЕВОГА — IP/сертификат] {host}\n"
-                f"    {ip_cert_result['reason']}"
-            )
+            ctx.log.alert(f"[ТРЕВОГА — IP/сертификат] {host}\n    {ip_cert_result['reason']}")
+            self._write_alert("ip_cert", "high", host, url, ip_cert_result["reason"])
 
         # --- Правила: всплеск/маячок ---
         burst_result = self.check_burst_beacon(host, timestamp)
         if burst_result and burst_result["is_alert"]:
             self.total_alerts_rules_burst += 1
-            ctx.log.alert(
-                f"[ТРЕВОГА — всплеск/маячок] {host}\n"
-                f"    {burst_result['reason']}"
-            )
+            ctx.log.alert(f"[ТРЕВОГА — всплеск/маячок] {host}\n    {burst_result['reason']}")
+            self._write_alert("burst_beacon", "high", host, url, burst_result["reason"])
         self._update_burst_state(host, timestamp)
 
         # --- Обычное логирование трафика (как в proxy_addon.py) ---
