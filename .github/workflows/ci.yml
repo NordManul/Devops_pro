@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/devops-pipeline]
   pull_request:
     branches: [main]
 
