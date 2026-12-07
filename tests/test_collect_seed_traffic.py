@@ -191,3 +191,6 @@ def test_multiple_domains_independent_progress(mock_playwright, tmp_path):
     assert m.count_successful_visits(status["bad.com"]) == 0
     assert stats["success"] == 1
     assert stats["failed"] == 1
+
+def test_ci_failure_demo():
+    assert False, "Intentional failure for the DevOps demonstration"
