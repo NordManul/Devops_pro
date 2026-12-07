@@ -1,0 +1,14 @@
+.git
+.venv
+.env
+.env.*
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.tranco_cache
+data/raw
+data/interim
+data/processed
+data/external
+**/*.pem
+**/*.p12
