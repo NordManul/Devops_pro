@@ -7,9 +7,8 @@
 из proxy_log.jsonl — код единый.
 """
 
-import re
-import math
 import ipaddress
+import math
 from urllib.parse import urlparse
 
 import tldextract
