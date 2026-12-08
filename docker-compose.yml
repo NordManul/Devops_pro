@@ -1,6 +1,9 @@
 services:
   app:
     build: .
+    environment:
+      HISTORY_MAX_BYTES: "${HISTORY_MAX_BYTES:-67108864}"
+      HISTORY_MAX_ROWS: "${HISTORY_MAX_ROWS:-5000}"
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

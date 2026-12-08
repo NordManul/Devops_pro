@@ -41,6 +41,7 @@ API открывает SQLite только для чтения и удаляет
 | Корректная база, включая базу без посещений | 200 | |
 | Файл нулевого размера | 400 | `history_empty` |
 | Повреждённый или посторонний файл | 400 | `history_corrupted` |
+| Некорректный запрос multipart | 400 | `invalid_multipart` |
 | SQLite без ожидаемых таблиц и полей | 400 | `unsupported_schema` |
 | Превышен размер файла | 413 | `history_too_large` |
 | Файл отсутствует | 422 | `file_required` |
@@ -51,6 +52,24 @@ API открывает SQLite только для чтения и удаляет
 Для оценки моделью можно указать `MODEL_PATH` на доверенный артефакт и установить
 `pandas` и `scikit-learn` версий, использованных при обучении. Порог задаётся
 через `PREDICTION_THRESHOLD` (по умолчанию 0.5). Статус загрузки виден в `/health`.
+
+## Проверки первого дня
+
+```bash
+python -m pip install -r requirements-ci.txt
+python -m pip check
+python -m pytest -q
+```
+
+Эти же проверки запускает CI, вместе с Ruff и проверкой Docker Compose.
+Две проверки окружения сборщика трафика запускаются отдельно после установки
+Playwright, Chromium и Tranco.
+
+```bash
+python -m pip install playwright tranco
+python -m playwright install chromium
+python -m pytest -m collector_env tests/test_readiness.py -v
+```
 
 ## Мониторинг и тестовые данные
 

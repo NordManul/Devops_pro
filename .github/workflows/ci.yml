@@ -30,10 +30,10 @@ jobs:
         run: python -m pip check
 
       - name: Run Ruff
-        run: python -m ruff check --select I001,F401 api src/browser_threat_detector/analysis src/browser_threat_detector/features/url_features.py src/browser_threat_detector/ingestion/history_reader.py tests/test_history_api.py
+        run: python -m ruff check --select I001,F401 api src/browser_threat_detector/analysis src/browser_threat_detector/features/url_features.py src/browser_threat_detector/ingestion/history_reader.py tests/test_history_api.py tests/test_readiness.py
 
       - name: Run tests
-        run: python -m pytest -q tests/test_collect_seed_traffic.py tests/test_history_api.py
+        run: python -m pytest -q
 
       - name: Smoke-test the Compose stack
         run: |

@@ -2,7 +2,7 @@
 Тесты готовности окружения перед запуском сбора трафика.
 
 Запуск (из корня проекта):
-    pytest tests/test_readiness.py -v
+    python -m pytest -m collector_env tests/test_readiness.py -v
 """
 
 import sys
@@ -13,6 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 
+@pytest.mark.collector_env
 def test_required_packages_importable():
     """Все пакеты, нужные для сбора трафика, должны быть установлены."""
     missing = []
@@ -29,6 +30,7 @@ def test_required_packages_importable():
     )
 
 
+@pytest.mark.collector_env
 def test_playwright_chromium_available():
     """
     Проверяет, что Playwright может ЗАПУСТИТЬ Chromium (не только
