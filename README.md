@@ -20,11 +20,14 @@ cd Devops_pro
 
 ### Docker Compose
 
-Для запуска нужен Docker с плагином Compose. Команда поднимает только анализатор.
+Запустите Docker с плагином Compose и поднимите весь стенд одной командой.
 
 ```bash
-docker compose up --build app
+docker compose up -d --build --wait
 ```
+
+Compose запускает API, Prometheus и Grafana. Для запуска только анализатора
+используйте `docker compose up -d --build --wait app`.
 
 Откройте [Swagger UI](http://127.0.0.1:8000/docs) и выполните `GET /api/demo`.
 В ответе будет 3 посещения, 2 домена и 1 адрес для проверки.
@@ -78,7 +81,10 @@ curl -fsS http://127.0.0.1:8000/api/demo
 curl -fsS -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:8000/api/analyze
 ```
 
-В Windows PowerShell используйте `curl.exe`.
+В Windows PowerShell используйте `curl.exe`. При стандартном запуске `/health`
+возвращает `{"status":"ok","model_loaded":false}`, а в ответе `/api/demo`
+поле `summary.visits_analyzed` равно `3`.
+
 Ответ анализа содержит `source`, `summary`, `timeline` и `events`.
 Без модели `phishing_probability` равна `null`.
 Вердикт `review` указывает на признаки для ручной проверки, `unscored`
@@ -121,6 +127,8 @@ python -m pytest -q
 ```
 
 В GitHub Actions выполняются те же тесты, Ruff и проверка Docker Compose.
+Ruff проверяет порядок и использование импортов по [конфигурации](ruff.toml).
+Список проверяемых файлов и каталогов указан в [workflow](.github/workflows/ci.yml).
 В [PR приёмки первого дня](https://github.com/NordManul/Devops_pro/pull/1)
 сохранены публичные запуски с воспроизведением ошибки multipart и её исправлением.
 [Красный CI](https://github.com/NordManul/Devops_pro/actions/runs/48019604506) ·
@@ -136,9 +144,10 @@ python -m pytest -m collector_env tests/test_readiness.py -v
 
 ## Мониторинг и нагрузочные сценарии
 
-`docker compose up --build` запускает API, Prometheus и Grafana. В Grafana
-автоматически доступны источник Prometheus и дашборд «ML-Project-Logs — API».
-Prometheus собирает метрики анализатора с /metrics. Остановить сервисы можно командой `docker compose down`.
+В Grafana автоматически доступны источник Prometheus и дашборд «ML-Project-Logs — API».
+Prometheus собирает метрики анализатора с `/metrics`. Откройте Prometheus и выполните
+запрос `up{job="app"}`. Значение `1` означает, что Prometheus получает метрики API.
+Остановить стенд можно командой `docker compose down`.
 
 | Сервис | Локальный адрес |
 | --- | --- |
@@ -151,11 +160,17 @@ Prometheus собирает метрики анализатора с /metrics. �
 `historyFile`, число пользователей — `users`. В репозитории есть также отдельный
 сценарий проверки Prometheus.
 
-Параметр -Jduration задаёт длительность нагрузочного теста в секундах.
-Для файла на 10 000 посещений запустите API с HISTORY_MAX_ROWS=10000.
-Если Windows блокирует внешний порт Prometheus 9090, задайте
-PROMETHEUS_HOST_PORT=19090 при запуске Compose и передайте
--JprometheusPort=19090 сценарию проверки Prometheus.
+Параметр `-Jduration` задаёт длительность нагрузочного теста в секундах.
+Для файла на 10 000 посещений запустите API с `HISTORY_MAX_ROWS=10000`.
+
+Если Windows блокирует порт Prometheus `9090`, в Git Bash запустите стенд так:
+
+```bash
+PROMETHEUS_HOST_PORT=19090 docker compose up -d --build --wait
+```
+
+Откройте [Prometheus на порту 19090](http://127.0.0.1:19090) и передайте
+`-JprometheusPort=19090` сценарию проверки Prometheus.
 
 [Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md)
 
@@ -165,6 +180,3 @@ PROMETHEUS_HOST_PORT=19090 при запуске Compose и передайте
 - [Исходный черновик технического задания DevOps](docs/TZ_DevOps.md)
 - [Чтение истории Chromium](src/browser_threat_detector/ingestion/history_reader.py)
 - [Конфигурация Docker Compose](docker-compose.yml)
-
-В следующем этапе предусмотрены пользовательский экран, метрики приложения,
-дашборд Grafana и отдельные нагрузочные замеры.
