@@ -1,0 +1,119 @@
+{
+  "summary": {
+    "visits_total": 3,
+    "visits_analyzed": 3,
+    "truncated": false,
+    "skipped_rows": 0,
+    "unique_urls": 2,
+    "unique_domains": 2,
+    "suspicious_count": 1,
+    "threshold": null,
+    "period": {
+      "from": "2026-01-01T00:00:00+00:00",
+      "to": "2026-01-01T00:02:00+00:00"
+    },
+    "domains": [
+      {
+        "domain": "example.org",
+        "visits": 2,
+        "urls": 1,
+        "suspicious": 0,
+        "max_risk": null,
+        "mean_risk": null,
+        "titles": [
+          "Demo home"
+        ]
+      },
+      {
+        "domain": "192.0.2.10",
+        "visits": 1,
+        "urls": 1,
+        "suspicious": 1,
+        "max_risk": null,
+        "mean_risk": null,
+        "titles": [
+          "Demo review"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "visit_time": "2026-01-01T00:00:00+00:00",
+      "url": "https://example.org/",
+      "domain": "example.org",
+      "title": "Demo home",
+      "phishing_probability": null,
+      "verdict": "unscored"
+    },
+    {
+      "visit_time": "2026-01-01T00:01:00+00:00",
+      "url": "https://example.org/",
+      "domain": "example.org",
+      "title": "Demo home",
+      "phishing_probability": null,
+      "verdict": "unscored"
+    },
+    {
+      "visit_time": "2026-01-01T00:02:00+00:00",
+      "url": "http://192.0.2.10/verify",
+      "domain": "192.0.2.10",
+      "title": "Demo review",
+      "phishing_probability": null,
+      "verdict": "review"
+    }
+  ],
+  "events": [
+    {
+      "index": 0,
+      "url": "https://example.org/",
+      "host": "example.org",
+      "domain": "example.org",
+      "title": "Demo home",
+      "visit_time": "2026-01-01T00:00:00+00:00",
+      "visit_time_raw": 13411699200000000,
+      "transition_type": "TYPED",
+      "visit_count": 2,
+      "phishing_probability": null,
+      "verdict": "unscored",
+      "signals": []
+    },
+    {
+      "index": 1,
+      "url": "https://example.org/",
+      "host": "example.org",
+      "domain": "example.org",
+      "title": "Demo home",
+      "visit_time": "2026-01-01T00:01:00+00:00",
+      "visit_time_raw": 13411699260000000,
+      "transition_type": "LINK",
+      "visit_count": 2,
+      "phishing_probability": null,
+      "verdict": "unscored",
+      "signals": []
+    },
+    {
+      "index": 2,
+      "url": "http://192.0.2.10/verify",
+      "host": "192.0.2.10",
+      "domain": "192.0.2.10",
+      "title": "Demo review",
+      "visit_time": "2026-01-01T00:02:00+00:00",
+      "visit_time_raw": 13411699320000000,
+      "transition_type": "LINK",
+      "visit_count": 1,
+      "phishing_probability": null,
+      "verdict": "review",
+      "signals": [
+        "IP-адрес вместо доменного имени",
+        "Подозрительные слова: verify",
+        "Соединение без HTTPS"
+      ]
+    }
+  ],
+  "source": {
+    "filename": "demo_history.sqlite",
+    "size_bytes": 12288,
+    "mode": "demo"
+  }
+}

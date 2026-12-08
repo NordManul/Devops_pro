@@ -6,6 +6,8 @@ venv/
 .venv/
 env/
 .env
+.env.*
+!.env.example
 
 # --- Данные: НЕ коммитим реальную историю браузера и трафик (приватность) ---
 data/raw/*
@@ -17,15 +19,27 @@ data/external/*
 !data/processed/.gitkeep
 !data/external/.gitkeep
 
-# Копии реальных SQLite-баз браузера
-*history_copy*.sqlite
-*History*
-*places.sqlite*
+# Копии реальных SQLite-баз браузера. Раньше здесь стоял шаблон *History*,
+# и он исключал из git любой файл с этим словом в имени — в том числе
+# исходники вроде ingestion/history_reader.py. Теперь матчим только
+# реальные имена файлов Chromium и их служебные спутники.
+*.[sS][qQ][lL][iI][tT][eE]*
+*.[dD][bB]
+*.[dD][bB]-*
+!/data/demo/demo_history.sqlite
+[hH][iI][sS][tT][oO][rR][yY]
+[hH][iI][sS][tT][oO][rR][yY]-*
+
+# --- Кеши инструментов ---
+.tranco_cache/
+.pytest_cache/
+.ruff_cache/
 
 # Логи mitmproxy
 *.mitm
-proxy_log*.json
-proxy_log*.csv
+*.log
+proxy_log*
+security_alerts*.json*
 
 # --- Модели (большие бинарники, храним отдельно от git) ---
 models/*.pkl
@@ -34,6 +48,8 @@ models/*.joblib
 
 # --- Jupyter ---
 .ipynb_checkpoints/
+/hw1_hw2_optimization.ipynb
+/src/browser_threat_detector/ingestion/parse_history.py
 
 # --- OS / IDE ---
 .DS_Store
@@ -43,4 +59,6 @@ models/*.joblib
 # --- mitmproxy сертификаты (НИКОГДА не коммитить приватные ключи) ---
 *.pem
 *.p12
+*.key
+*.pfx
 mitmproxy-ca*

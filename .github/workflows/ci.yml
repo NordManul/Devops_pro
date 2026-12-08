@@ -29,7 +29,17 @@ jobs:
         run: python -m pip check
 
       - name: Run Ruff
-        run: python -m ruff check --select I001,F401 src/browser_threat_detector/features/url_features.py
+        run: python -m ruff check --select I001,F401 api src/browser_threat_detector/analysis src/browser_threat_detector/features/url_features.py src/browser_threat_detector/ingestion/history_reader.py tests/test_history_api.py
 
       - name: Run tests
-        run: python -m pytest -q tests/test_collect_seed_traffic.py
+        run: python -m pytest -q tests/test_collect_seed_traffic.py tests/test_history_api.py
+
+      - name: Smoke-test the API container
+        run: |
+          docker compose up --build --wait --wait-timeout 60 app
+          curl --fail --silent --show-error http://127.0.0.1:8000/api/demo >/dev/null
+          curl --fail --silent --show-error -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:8000/api/analyze >/dev/null
+
+      - name: Stop Compose
+        if: always()
+        run: docker compose down

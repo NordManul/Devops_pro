@@ -1,1 +1,4 @@
-tldextract==5.4.0
+fastapi==0.165.2
+python-multipart==0.0.32
+tldextract==5.3.2
+uvicorn==0.52.4
