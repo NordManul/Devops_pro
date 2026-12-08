@@ -152,7 +152,7 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
                 request.headers,
                 _limited_body(request, limit),
                 max_files=1,
-                max_fields=0,
+                max_fields=1,
             ).parse()
         except BodyTooLarge:
             raise
