@@ -104,6 +104,12 @@ def test_missing_file(client):
     assert response.json()["error"] == "file_required"
 
 
+def test_text_field_is_not_a_file(client):
+    response = client.post("/api/analyze", files={"file": (None, "text value")})
+    assert response.status_code == 422
+    assert response.json()["error"] == "file_required"
+
+
 def test_size_limit(monkeypatch):
     limit = DEMO.stat().st_size
     monkeypatch.setenv("HISTORY_MAX_BYTES", str(limit))
