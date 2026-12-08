@@ -1,6 +1,6 @@
 name: CI
 
-on:
+'on':
   workflow_dispatch:
   push:
     branches: [main, feature/devops-pipeline]
