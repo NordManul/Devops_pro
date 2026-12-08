@@ -49,7 +49,6 @@ models/*.joblib
 # --- Jupyter ---
 .ipynb_checkpoints/
 /hw1_hw2_optimization.ipynb
-/src/browser_threat_detector/ingestion/parse_history.py
 
 # --- OS / IDE ---
 .DS_Store
