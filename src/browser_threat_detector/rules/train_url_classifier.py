@@ -16,8 +16,9 @@ PhiUSIIL Phishing URL Dataset (UCI ML Repository, id=967).
     python src/browser_threat_detector/rules/train_url_classifier.py
 """
 
-import sys
+import argparse
 import pickle
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -33,6 +34,10 @@ from sklearn.pipeline import Pipeline
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from browser_threat_detector.features.url_features import extract_url_features
+from browser_threat_detector.rules.augment_dataset import (
+    DEFAULT_OVERSAMPLE_FACTOR,
+    apply_augmentation,
+)
 from browser_threat_detector.utils.io import load_config
 
 
@@ -114,27 +119,38 @@ def build_feature_matrix(urls: list) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def train_model(df: pd.DataFrame, config: dict):
-    """
-    Обучает Random Forest на лексических признаках URL.
-    Возвращает обученный pipeline (препроцессинг + модель) и метрики.
-    """
-    print("Извлекаю признаки из URL...")
-    feature_df = build_feature_matrix(df["url"].tolist())
-    feature_df["label"] = df["label"].values
-
-    numeric_cols = [c for c in feature_df.columns if c not in ("label", "tld")]
-    categorical_cols = ["tld"]
-
-    X = feature_df[numeric_cols + categorical_cols]
-    y = feature_df["label"]
-
+def train_model(
+    df: pd.DataFrame,
+    config: dict,
+    *,
+    oversample_factor: int = 0,
+    whitelist_oversample_factor: int = 0,
+):
+    """Обучает Random Forest и оценивает его на исходной отложенной выборке."""
     test_size = config["model"]["test_size"]
     random_state = config["model"]["random_state"]
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=random_state, stratify=y
+    df = df.drop_duplicates(subset="url")
+    train_rows, test_rows = train_test_split(
+        df, test_size=test_size, random_state=random_state, stratify=df["label"]
     )
+    if oversample_factor or whitelist_oversample_factor:
+        paths = config["paths"]
+        train_rows = apply_augmentation(
+            train_rows,
+            paths.get("trusted_domains", "data/external/trusted_organizations.json"),
+            paths.get("whitelist_domains", "data/external/ru_mobile_whitelist.txt"),
+            oversample_factor=oversample_factor,
+            whitelist_oversample_factor=whitelist_oversample_factor,
+        )
+        train_rows = train_rows.loc[~train_rows["url"].isin(test_rows["url"])]
+
+    print("Извлекаю признаки из URL...")
+    X_train = build_feature_matrix(train_rows["url"].tolist())
+    X_test = build_feature_matrix(test_rows["url"].tolist())
+    y_train = train_rows["label"].to_numpy()
+    y_test = test_rows["label"].to_numpy()
+    categorical_cols = ["tld"]
 
     # TLD — категориальный признак с большим числом значений, кодируем
     # через OneHotEncoder с игнорированием неизвестных на инференсе
@@ -183,6 +199,18 @@ def train_model(df: pd.DataFrame, config: dict):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Обучение классификатора URL")
+    parser.add_argument(
+        "--oversample-factor", type=int, default=DEFAULT_OVERSAMPLE_FACTOR,
+        help="Повторения примеров из Wikidata в обучающей выборке, 0 отключает источник",
+    )
+    parser.add_argument(
+        "--whitelist-oversample-factor", type=int, default=DEFAULT_OVERSAMPLE_FACTOR,
+        help="Повторения примеров из списка технических доменов, 0 отключает источник",
+    )
+    args = parser.parse_args()
+    if args.oversample_factor < 0 or args.whitelist_oversample_factor < 0:
+        parser.error("коэффициенты повторения должны быть неотрицательными")
     config = load_config()
 
     df = load_phiusiil_dataset(config)
@@ -190,7 +218,12 @@ def main():
     print(f"  Фишинг: {(df['label'] == 1).sum()}")
     print(f"  Легитимных: {(df['label'] == 0).sum()}")
 
-    pipeline = train_model(df, config)
+    pipeline = train_model(
+        df,
+        config,
+        oversample_factor=args.oversample_factor,
+        whitelist_oversample_factor=args.whitelist_oversample_factor,
+    )
 
     output_path = Path(config["paths"]["model_output"])
     output_path.parent.mkdir(parents=True, exist_ok=True)
