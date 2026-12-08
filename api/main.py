@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
+from api.metrics import install_metrics
 from browser_threat_detector.analysis.analyzer import DEFAULT_THRESHOLD, analyze_history
 from browser_threat_detector.ingestion.history_reader import HistoryError, read_history
 
@@ -100,6 +101,7 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="Browser History Analyzer", version="1.0.0", lifespan=lifespan)
+    install_metrics(app)
     app.state.model = model
 
     @app.exception_handler(HistoryError)
