@@ -137,8 +137,8 @@ python -m pytest -m collector_env tests/test_readiness.py -v
 ## Мониторинг и нагрузочные сценарии
 
 `docker compose up --build` запускает API, Prometheus и Grafana. В Grafana
-настроен источник Prometheus. В текущей конфигурации Prometheus собирает
-собственные метрики. Остановить сервисы можно командой `docker compose down`.
+автоматически доступны источник Prometheus и дашборд «ML-Project-Logs — API».
+Prometheus собирает метрики анализатора с /metrics. Остановить сервисы можно командой `docker compose down`.
 
 | Сервис | Локальный адрес |
 | --- | --- |
@@ -149,7 +149,15 @@ python -m pytest -m collector_env tests/test_readiness.py -v
 `python load-tests/generate_fixtures.py` создаёт базы на 1 000 и 10 000 вымышленных
 посещений в `data/raw`. В сценарии загрузки JMeter путь к базе задаётся параметром
 `historyFile`, число пользователей — `users`. В репозитории есть также отдельный
-сценарий проверки Prometheus. [Сценарии JMeter](load-tests/)
+сценарий проверки Prometheus.
+
+Параметр -Jduration задаёт длительность нагрузочного теста в секундах.
+Для файла на 10 000 посещений запустите API с HISTORY_MAX_ROWS=10000.
+Если Windows блокирует внешний порт Prometheus 9090, задайте
+PROMETHEUS_HOST_PORT=19090 при запуске Compose и передайте
+-JprometheusPort=19090 сценарию проверки Prometheus.
+
+[Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md)
 
 ## Документация проекта
 

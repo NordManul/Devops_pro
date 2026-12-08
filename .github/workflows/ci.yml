@@ -39,6 +39,8 @@ jobs:
         run: |
           docker compose up --build --wait --wait-timeout 60
           curl --fail --silent --show-error http://127.0.0.1:8000/api/demo >/dev/null
+          metrics="$(curl --fail --silent --show-error http://127.0.0.1:8000/metrics)"
+          grep -Fq 'api_http_requests_total{route="/api/demo",status="200"}' <<< "$metrics"
           curl --fail --silent --show-error -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:8000/api/analyze >/dev/null
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:9090/-/ready >/dev/null
           curl --fail --silent --show-error http://127.0.0.1:9090/metrics >/dev/null
