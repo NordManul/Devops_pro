@@ -112,6 +112,8 @@ Docker Compose передаёт переменные `HISTORY_MAX_BYTES` и `HIS
 
 ## Тесты и CI
 
+CI настроен на пуши в `main` и pull request в `main`.
+
 ```bash
 python -m pip install -r requirements-ci.txt
 python -m pip check
