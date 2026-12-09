@@ -66,11 +66,15 @@ python -m venv .venv
 
 ```mermaid
 flowchart LR
-    upload["Пользовательская копия History"] --> save["Временный файл"]
-    demo["Синтетическая база"] --> reader["Чтение SQLite в режиме read-only"]
-    save --> reader
-    reader --> features["Лексические признаки URL"]
+    screen["Экран анализа"] --> api["FastAPI"]
+    api --> save["Временная копия загруженного History"]
+    api --> demo["Синтетическая демобаза"]
+    save --> reader["SQLite в режиме read-only"]
+    demo --> reader
+    reader --> features["Признаки URL"]
     features --> answer["Сводка, временная шкала и события"]
+    prometheus["Prometheus"] -->|сбор /metrics| api
+    grafana["Grafana"] -->|запросы| prometheus
 ```
 
 FastAPI обслуживает запросы, SQLite извлекает URL, заголовок и время посещения,
@@ -191,7 +195,7 @@ PROMETHEUS_HOST_PORT=19090 docker compose up -d --build --wait
 Откройте [Prometheus на порту 19090](http://127.0.0.1:19090) и передайте
 `-JprometheusPort=19090` сценарию проверки Prometheus.
 
-[Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md)
+[Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md) · [Перекрёстная проверка Дня 3](REPORT.md#перекрёстная-проверка-дня-3)
 
 ## Сценарий показа
 
