@@ -14,11 +14,13 @@ Devops_pro — локальный анализатор истории брауз
 - [Зелёный CI после исправления](https://github.com/NordManul/Devops_pro/actions/runs/48019742804)
 - [Успешный автоматический запуск CI для PR № 3](https://github.com/NordManul/Devops_pro/actions/runs/48033747006)
 - [Успешный автоматический запуск CI после push в `main`](https://github.com/NordManul/Devops_pro/actions/runs/48034398354) · [Лог проверок, включая Ruff](https://github.com/NordManul/Devops_pro/actions/runs/48034398354/job/147367331506)
+- [Сквозная проверка API, Prometheus и Grafana после слияния PR № 5](https://github.com/NordManul/Devops_pro/actions/runs/48311670443)
 
 ## Docker
 
 - [Dockerfile](Dockerfile)
 - [Конфигурация Docker Compose](docker-compose.yml)
+- [Workflow публикации в GHCR и проверки скачанного образа](.github/workflows/release.yml)
 
 ### Версионированный образ приложения
 
