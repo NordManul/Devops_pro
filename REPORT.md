@@ -2,21 +2,21 @@
 
 Devops_pro — локальный REST-сервис на Python и FastAPI для анализа копии истории Chromium. Пользователь загружает SQLite-файл `History` или открывает синтетическое демо и получает сводку посещений, временную шкалу и признаки адресов для ручной проверки.
 
-Проверенная ревизия `main` — [`4e66fa9`](https://github.com/NordManul/Devops_pro/commit/4e66fa9ec509104ce1601b108c5ce140c44b19a0). Опубликованный образ, использованный при приёмке и нагрузочных замерах, — [`v1.0.2`](#публичный-docker-образ-v102).
+Проверенная ревизия `main` — [`956c121`](https://github.com/NordManul/Devops_pro/commit/956c12135e294448b00a47181f0d79e3a8296e47). Опубликованный образ, использованный при приёмке и нагрузочных замерах, — [`v1.0.2`](#публичный-docker-образ-v102).
 
 ## Обязательные требования ТЗ
 
 | № | Требование | Результат и доказательства |
 | ---: | --- | --- |
 | 1 | Публичный Git-репозиторий | Выполнено. Исходный код и конфигурации доступны в основной ветке. [Репозиторий](https://github.com/NordManul/Devops_pro) |
-| 2 | Отсутствие секретов в репозитории | Подтверждено проверкой. Gitleaks просканировал 41 коммит в итоговом CI и не нашёл совпадений. [Лог Gitleaks](https://github.com/NordManul/Devops_pro/actions/runs/48354142871/job/148482546037) · [Правила исключения](.gitignore) · [Скриншот Settings → Secrets](docs/screenshots/github-actions-secrets.png) |
+| 2 | Отсутствие секретов в репозитории | Подтверждено проверкой. Gitleaks просканировал 43 коммита в итоговом CI и не нашёл совпадений. [Лог Gitleaks](https://github.com/NordManul/Devops_pro/actions/runs/48358574858/job/148498484690) · [Правила исключения](.gitignore) · [Скриншот Settings → Secrets](docs/screenshots/github-actions-secrets.png) |
 | 3 | README с инструкцией запуска | Выполнено. Описаны клонирование, запуск стенда и проверка сервиса. [Быстрый старт](README.md#быстрый-старт) |
 | 4 | Минимум два HTTP-эндпоинта, включая `/health` | Выполнено. Проверены `GET /health`, `GET /api/demo` и `POST /api/analyze`. [Примеры curl и ожидаемые ответы](README.md#api) · [Автотесты API](tests/test_history_api.py) |
-| 5 | CI при push в `main` и PR в `main` | Выполнено. GitHub Actions автоматически запустил проверки на последнем PR и после его слияния. [Настройки и история CI](https://github.com/NordManul/Devops_pro/actions/workflows/ci.yml) · [PR](https://github.com/NordManul/Devops_pro/actions/runs/48352855210) · [Push в `main`](https://github.com/NordManul/Devops_pro/actions/runs/48354142871) |
-| 6 | Статический анализ кода | Выполнено. Ruff завершился успешно с правилами `I001` и `F401`. [Конфигурация Ruff](ruff.toml) · [Лог Run Ruff](https://github.com/NordManul/Devops_pro/actions/runs/48354142871/job/148482546037) |
-| 7 | Запуск через Docker Compose одной командой | Выполнено. Команда из README поднимает API, Prometheus и Grafana. [Docker Compose](docker-compose.yml) · [Команда запуска](README.md#docker-compose) · [Проверка стенда в CI](https://github.com/NordManul/Devops_pro/actions/runs/48354142871/job/148482546037) |
+| 5 | CI при push в `main` и PR в `main` | Выполнено. GitHub Actions автоматически запустил проверки на PR и при push в `main`. [Настройки и история CI](https://github.com/NordManul/Devops_pro/actions/workflows/ci.yml) · [PR](https://github.com/NordManul/Devops_pro/actions/runs/48352855210) · [Push в `main`](https://github.com/NordManul/Devops_pro/actions/runs/48358574858) |
+| 6 | Статический анализ кода | Выполнено. Ruff завершился успешно с правилами `I001` и `F401`. [Конфигурация Ruff](ruff.toml) · [Лог Run Ruff](https://github.com/NordManul/Devops_pro/actions/runs/48358574858/job/148498484690) |
+| 7 | Запуск через Docker Compose одной командой | Выполнено. Команда из README поднимает API, Prometheus и Grafana. [Docker Compose](docker-compose.yml) · [Команда запуска](README.md#docker-compose) · [Проверка стенда в CI](https://github.com/NordManul/Devops_pro/actions/runs/48358574858/job/148498484690) |
 | 8 | Версионированный образ контейнера | Выполнено. В GHCR опубликован один образ с тегами версии и SHA исходников. Скачивание по digest и запуск проверены на отдельном runner. [Пакет GHCR](https://github.com/NordManul/Devops_pro/pkgs/container/devops_pro) · [Публикация тегов](https://github.com/NordManul/Devops_pro/actions/runs/48325940422/job/148380919262) · [Команда скачивания](#публичный-docker-образ-v102) |
-| 9 | Метрики Prometheus и дашборд Grafana | Выполнено. Есть панели доступности сбора, интенсивности, p95 и ошибок. [Prometheus](monitoring/prometheus.yml) · [Дашборд](monitoring/grafana/dashboards/api.json) · [Скриншот](docs/screenshots/grafana-api-dashboard.png) · [Живая проверка в CI](https://github.com/NordManul/Devops_pro/actions/runs/48354142871/job/148482546037) |
+| 9 | Метрики Prometheus и дашборд Grafana | Выполнено. Есть панели доступности сбора, интенсивности, p95 и ошибок. [Prometheus](monitoring/prometheus.yml) · [Дашборд](monitoring/grafana/dashboards/api.json) · [Скриншот](docs/screenshots/grafana-api-dashboard.png) · [Живая проверка в CI](https://github.com/NordManul/Devops_pro/actions/runs/48358574858/job/148498484690) |
 | 10 | Нагрузочное тестирование с отчётом | Выполнено. Девять замеров, 6 130 запросов, 0 ошибок, счётчики Prometheus совпали во всех прогонах. [JMeter-сценарий](load-tests/analyze-history.jmx) · [Таблица результатов](#итоговая-серия-на-v102) · [Проверяемые исходные данные](load-tests/results/v1.0.2/) |
 
 ## Архитектура и инструменты
@@ -43,7 +43,7 @@ curl -fsS -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:8000/api/ana
 
 ## CI, статический анализ и секреты
 
-Итоговый CI выполнил проверку зависимостей, Ruff, 21 тест pytest, сквозную проверку Compose и запуск отдельного контейнера. Две проверки исследовательского сборщика запускаются отдельным профилем. Для проверки реакции CI на ошибку сохранена пара запусков с тестом multipart-загрузки. [Workflow](.github/workflows/ci.yml) · [Итоговый лог](https://github.com/NordManul/Devops_pro/actions/runs/48354142871/job/148482546037) · [Упавший тест](https://github.com/NordManul/Devops_pro/actions/runs/48019604506) · [Успех после исправления](https://github.com/NordManul/Devops_pro/actions/runs/48019742804)
+Итоговый CI выполнил проверку зависимостей, Ruff, 21 тест pytest, сквозную проверку Compose и запуск отдельного контейнера. Две проверки исследовательского сборщика запускаются отдельным профилем. Для проверки реакции CI на ошибку сохранена пара запусков с тестом multipart-загрузки. [Workflow](.github/workflows/ci.yml) · [Итоговый лог](https://github.com/NordManul/Devops_pro/actions/runs/48358574858/job/148498484690) · [Упавший тест](https://github.com/NordManul/Devops_pro/actions/runs/48019604506) · [Успех после исправления](https://github.com/NordManul/Devops_pro/actions/runs/48019742804)
 
 Gitleaks получает полную историю доступных веток и тегов, маскирует найденные значения и останавливает CI при обнаружении утечки. Правила `.gitignore` исключают локальные файлы с учётными данными и реальные истории браузера, а `.dockerignore` ограничивает состав Docker-контекста. На скриншоте в **Repository secrets** нет сохранённых секретов. Релиз использует временный `GITHUB_TOKEN` GitHub Actions. [Правила Git](.gitignore) · [Правила Docker](.dockerignore) · [Скриншот настроек Secrets](docs/screenshots/github-actions-secrets.png)
 
@@ -66,7 +66,7 @@ docker run --rm -p 127.0.0.1:18080:8000 "$image"
 
 ## Мониторинг
 
-После загрузки демобазы выполните `up{job="app"}` в Prometheus. Значение `1` подтверждает сбор метрик API. Запрос `api_http_requests_total{job="app",route="/api/analyze",status="200"}` показывает счётчик успешных загрузок, а `api_history_analysis_duration_seconds_count{job="app",mode="upload"}` — число замеров чтения и анализа базы. CI проверяет появление метрик и доступность источника данных из Grafana. [Конфигурация Prometheus](monitoring/prometheus.yml) · [Источник Grafana](monitoring/grafana/provisioning/datasources/prometheus.yml) · [Проверка цепочки](https://github.com/NordManul/Devops_pro/actions/runs/48354142871/job/148482546037)
+После загрузки демобазы выполните `up{job="app"}` в Prometheus. Значение `1` подтверждает сбор метрик API. Запрос `api_http_requests_total{job="app",route="/api/analyze",status="200"}` показывает счётчик успешных загрузок, а `api_history_analysis_duration_seconds_count{job="app",mode="upload"}` — число замеров чтения и анализа базы. CI проверяет появление метрик и доступность источника данных из Grafana. [Конфигурация Prometheus](monitoring/prometheus.yml) · [Источник Grafana](monitoring/grafana/provisioning/datasources/prometheus.yml) · [Проверка цепочки](https://github.com/NordManul/Devops_pro/actions/runs/48358574858/job/148498484690)
 
 ![Рабочий дашборд Grafana во время предварительного прогона 8 декабря](docs/screenshots/grafana-api-dashboard.png)
 
@@ -106,6 +106,6 @@ docker run --rm -p 127.0.0.1:18080:8000 "$image"
 
 - При конфликте порта `9090` на Windows запускать стенд с `PROMETHEUS_HOST_PORT=19090`. При отсутствии точек сразу после старта дождаться сбора метрик и выполнить запрос к API. [Инструкция по мониторингу](README.md#мониторинг-и-нагрузочные-сценарии)
 - По умолчанию API анализирует до 5 000 посещений и указывает усечение в `summary.truncated`. Для синтетической базы на 10 000 посещений задайте `HISTORY_MAX_ROWS=10000`. Настройки размера файла и режима модели описаны в [README](README.md#настройки).
-- В итоговом CI остаются предупреждения о версии `actions/setup-python` и об использовании `httpx` со Starlette TestClient. Итоговый прогон завершился успешно. [Лог CI](https://github.com/NordManul/Devops_pro/actions/runs/48354142871/job/148482546037)
+- Starlette TestClient выводит предупреждение об использовании `httpx`. В итоговом прогоне все 21 тест прошли. [Лог CI](https://github.com/NordManul/Devops_pro/actions/runs/48358574858/job/148498484690)
 
 Все десять обязательных пунктов подтверждены. Дополнительно реализованы публикация проверенного образа по тегу и поиск секретов в CI. На защите остаётся провести живой показ по сценарию выше.
