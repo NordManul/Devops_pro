@@ -54,6 +54,12 @@ jobs:
           echo 'OK: the API container runs as UID 10001'
           python scripts/ci/smoke_compose.py
 
+      - name: Verify the standalone release image
+        run: |
+          image_id="$(docker compose images -q app)"
+          test -n "$image_id"
+          bash scripts/ci/smoke_image.sh "$image_id"
+
       - name: Collect Compose diagnostics
         if: failure() && steps.compose.outputs.configured == 'true'
         run: |

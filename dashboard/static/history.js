@@ -58,11 +58,26 @@ function showEvent(event) {
   container.append(signals);
 }
 
+function summarizeDomains(events) {
+  const groups = new Map();
+  for (const event of events) {
+    if (!groups.has(event.domain)) {
+      groups.set(event.domain, {domain: event.domain, visits: 0, urls: new Set(), suspicious: 0});
+    }
+    const group = groups.get(event.domain);
+    group.visits += 1;
+    group.urls.add(event.url);
+    if (event.verdict === "review" || event.verdict === "phishing") group.suspicious += 1;
+  }
+  return Array.from(groups.values(), (group) => ({...group, urls: group.urls.size}))
+    .sort((a, b) => b.visits - a.visits || a.domain.localeCompare(b.domain));
+}
+
 function renderFilter() {
   const query = filter.value.trim().toLowerCase();
   const matches = (item) => (item.domain || "").toLowerCase().includes(query);
-  const domains = data.summary.domains.filter(matches);
   const events = data.events.filter(matches);
+  const domains = query ? summarizeDomains(events) : data.summary.domains;
   const domainRows = byId("domain-rows");
   const timeline = byId("timeline");
   domainRows.replaceChildren();
