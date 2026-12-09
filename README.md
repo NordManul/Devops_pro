@@ -39,6 +39,11 @@ Compose запускает API, Prometheus и Grafana. Для запуска т�
 В `POST /api/analyze` используйте тот же [синтетический файл](data/demo/demo_history.sqlite)
 или копию своего `History`.
 
+### Запуск опубликованного образа
+
+Образ `v1.0.1` доступен в GitHub Container Registry. Команды скачивания по digest,
+запуска и проверки API приведены в [отчёте](REPORT.md#публичный-docker-образ-v101).
+
 ### Python и PyCharm
 
 Выберите Python 3.13 в виртуальном окружении проекта. Команды для Windows PowerShell
