@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 import tldextract
 
+from browser_threat_detector.analysis.url_model import URLModel
 from browser_threat_detector.features.url_features import (
     SUSPICIOUS_KEYWORDS,
     extract_url_features,
@@ -96,7 +97,7 @@ def analyze_history(
     (одним пакетным вызовом) и собирает сводку по доменам.
 
     :param result: результат history_reader.read_history
-    :param pipeline: обученный sklearn-пайплайн с predict_proba
+    :param pipeline: локальная URL-модель или sklearn-пайплайн с predict_proba
     :param threshold: порог вероятности для вердикта "phishing"
     """
     prepared = []
@@ -118,6 +119,8 @@ def analyze_history(
 
     if pipeline is None:
         probabilities = [None] * len(prepared)
+    elif isinstance(pipeline, URLModel):
+        probabilities = [pipeline.score_url(visit.url) for visit, _, _, _, _ in prepared]
     else:
         import pandas as pd
 

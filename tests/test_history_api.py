@@ -23,7 +23,7 @@ def upload(client, data):
 
 
 def test_synthetic_demo_and_upload_agree(client):
-    assert client.get("/health").json() == {"status": "ok", "model_loaded": False}
+    assert client.get("/health").json() == {"status": "ok", "model_loaded": True}
     demo = client.get("/api/demo")
     response = upload(client, DEMO.read_bytes())
     assert demo.status_code == response.status_code == 200
@@ -42,14 +42,32 @@ def test_synthetic_demo_and_upload_agree(client):
     summary = actual["summary"]
     assert summary["visits_total"] == summary["visits_analyzed"] == 3
     assert summary["unique_domains"] == 2
-    assert summary["suspicious_count"] == 1
-    assert summary["threshold"] is None
+    assert summary["threshold"] == pytest.approx(0.8640707609835971)
+    assert all(0 <= row["phishing_probability"] <= 1 for row in actual["events"])
+    assert all(row["verdict"] in {"safe", "phishing"} for row in actual["events"])
     event = actual["events"][2]
     assert event["title"] == "Demo review"
     assert event["visit_time"].endswith("+00:00")
-    assert event["verdict"] == "review"
-    assert event["phishing_probability"] is None
     assert "IP-адрес вместо доменного имени" in event["signals"]
+
+
+def test_bundled_model_threshold_override(monkeypatch):
+    monkeypatch.setenv("PREDICTION_THRESHOLD", "0")
+    with TestClient(create_app()) as client:
+        response = client.get("/api/demo")
+    assert response.status_code == 200
+    assert response.json()["summary"]["suspicious_count"] == 3
+
+
+def test_missing_model_uses_rules(tmp_path):
+    with TestClient(create_app(model_path=str(tmp_path / "missing.json.gz"))) as client:
+        assert client.get("/health").json()["model_loaded"] is False
+        response = client.get("/api/demo")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["summary"]["threshold"] is None
+    assert data["events"][2]["verdict"] == "review"
+    assert data["events"][2]["phishing_probability"] is None
 
 
 def test_reader_does_not_change_the_source(tmp_path):

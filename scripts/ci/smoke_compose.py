@@ -49,8 +49,8 @@ def check_api(client):
 
     response = client.get(f"{API_URL}/health")
     response.raise_for_status()
-    if response.json().get("status") != "ok":
-        raise RuntimeError("GET /health did not report status ok")
+    if response.json() != {"status": "ok", "model_loaded": True}:
+        raise RuntimeError("GET /health did not confirm that the bundled model loaded")
     print("OK: GET /health", flush=True)
 
     response = client.get(f"{API_URL}/api/demo")

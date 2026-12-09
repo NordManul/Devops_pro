@@ -7,7 +7,7 @@
     "unique_urls": 2,
     "unique_domains": 2,
     "suspicious_count": 1,
-    "threshold": null,
+    "threshold": 0.8640707609835971,
     "period": {
       "from": "2026-01-01T00:00:00+00:00",
       "to": "2026-01-01T00:02:00+00:00"
@@ -18,8 +18,8 @@
         "visits": 2,
         "urls": 1,
         "suspicious": 0,
-        "max_risk": null,
-        "mean_risk": null,
+        "max_risk": 0.0794,
+        "mean_risk": 0.0794,
         "titles": [
           "Demo home"
         ]
@@ -29,8 +29,8 @@
         "visits": 1,
         "urls": 1,
         "suspicious": 1,
-        "max_risk": null,
-        "mean_risk": null,
+        "max_risk": 0.9955,
+        "mean_risk": 0.9955,
         "titles": [
           "Demo review"
         ]
@@ -43,24 +43,24 @@
       "url": "https://example.org/",
       "domain": "example.org",
       "title": "Demo home",
-      "phishing_probability": null,
-      "verdict": "unscored"
+      "phishing_probability": 0.0794,
+      "verdict": "safe"
     },
     {
       "visit_time": "2026-01-01T00:01:00+00:00",
       "url": "https://example.org/",
       "domain": "example.org",
       "title": "Demo home",
-      "phishing_probability": null,
-      "verdict": "unscored"
+      "phishing_probability": 0.0794,
+      "verdict": "safe"
     },
     {
       "visit_time": "2026-01-01T00:02:00+00:00",
       "url": "http://192.0.2.10/verify",
       "domain": "192.0.2.10",
       "title": "Demo review",
-      "phishing_probability": null,
-      "verdict": "review"
+      "phishing_probability": 0.9955,
+      "verdict": "phishing"
     }
   ],
   "events": [
@@ -74,8 +74,8 @@
       "visit_time_raw": 13411699200000000,
       "transition_type": "TYPED",
       "visit_count": 2,
-      "phishing_probability": null,
-      "verdict": "unscored",
+      "phishing_probability": 0.0794,
+      "verdict": "safe",
       "signals": []
     },
     {
@@ -88,8 +88,8 @@
       "visit_time_raw": 13411699260000000,
       "transition_type": "LINK",
       "visit_count": 2,
-      "phishing_probability": null,
-      "verdict": "unscored",
+      "phishing_probability": 0.0794,
+      "verdict": "safe",
       "signals": []
     },
     {
@@ -102,8 +102,8 @@
       "visit_time_raw": 13411699320000000,
       "transition_type": "LINK",
       "visit_count": 1,
-      "phishing_probability": null,
-      "verdict": "review",
+      "phishing_probability": 0.9955,
+      "verdict": "phishing",
       "signals": [
         "IP-адрес вместо доменного имени",
         "Подозрительные слова: verify",

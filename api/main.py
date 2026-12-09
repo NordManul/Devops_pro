@@ -22,10 +22,12 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 
 from api.metrics import install_metrics
 from browser_threat_detector.analysis.analyzer import DEFAULT_THRESHOLD, analyze_history
+from browser_threat_detector.analysis.url_model import URLModel
 from browser_threat_detector.ingestion.history_reader import HistoryError, read_history
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_PATH = ROOT / "data/demo/demo_history.sqlite"
+BUNDLED_MODEL = ROOT / "models/url-phishing-v1.json.gz"
 DASHBOARD = ROOT / "dashboard"
 DEFAULT_MAX_BYTES = 64 * 1024 * 1024
 DEFAULT_MAX_ROWS = 5000
@@ -91,25 +93,35 @@ def _error(status: HTTPStatus, code: str, detail: str):
 def create_app(model=None, model_path: str | None = None) -> FastAPI:
     max_bytes = _positive_int("HISTORY_MAX_BYTES", DEFAULT_MAX_BYTES)
     max_rows = _positive_int("HISTORY_MAX_ROWS", DEFAULT_MAX_ROWS)
-    threshold = float(os.environ.get("PREDICTION_THRESHOLD", DEFAULT_THRESHOLD))
-    if not 0 <= threshold <= 1:
+    threshold_override = os.environ.get("PREDICTION_THRESHOLD")
+    threshold = float(threshold_override) if threshold_override is not None else None
+    if threshold is not None and not 0 <= threshold <= 1:
         raise ValueError("PREDICTION_THRESHOLD must be between 0 and 1")
     demo_path = Path(os.environ.get("DEMO_HISTORY_PATH", DEMO_PATH))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.model = model
-        path = model_path or os.environ.get("MODEL_PATH")
-        if model is None and path:
+        path = Path(model_path or os.environ.get("MODEL_PATH") or BUNDLED_MODEL)
+        if model is None:
             try:
-                # The operator supplies a trusted local artifact through MODEL_PATH.
-                with Path(path).open("rb") as handle:
-                    candidate = pickle.load(handle)
-                if not callable(getattr(candidate, "predict_proba", None)):
-                    raise TypeError("The classifier must implement predict_proba")
-                app.state.model = candidate
+                if path.suffixes[-2:] == [".json", ".gz"]:
+                    app.state.model = URLModel.load(path)
+                else:
+                    # Only use pickle artifacts from a trusted local source.
+                    with path.open("rb") as handle:
+                        candidate = pickle.load(handle)
+                    if not callable(getattr(candidate, "predict_proba", None)):
+                        raise TypeError("The classifier must implement predict_proba")
+                    app.state.model = candidate
             except Exception:
                 logger.warning("Unable to load the configured URL classifier")
+        default = (
+            app.state.model.threshold
+            if isinstance(app.state.model, URLModel)
+            else DEFAULT_THRESHOLD
+        )
+        app.state.prediction_threshold = default if threshold is None else threshold
         yield
 
     app = FastAPI(title="Browser History Analyzer", version="1.0.0", lifespan=lifespan)
@@ -201,7 +213,7 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
                 _analyze_upload,
                 upload,
                 app.state.model,
-                threshold,
+                app.state.prediction_threshold,
                 max_rows,
                 max_bytes,
                 analysis_duration,
@@ -230,7 +242,7 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
             "demo",
             demo_path.name,
             app.state.model,
-            threshold,
+            app.state.prediction_threshold,
             max_rows,
             max_bytes,
             analysis_duration,
