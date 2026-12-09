@@ -1,0 +1,14 @@
+services:
+  app:
+    build: !reset null
+    image: ghcr.io/nordmanul/devops_pro@sha256:b8b1dc4e2f3dbdc03faec63101de3a8e94a2e4f56a5867a8441e79ec7d385bbe
+    ports: !override
+      - "127.0.0.1:18080:8000"
+
+  prometheus:
+    ports: !override
+      - "127.0.0.1:19091:9090"
+
+  grafana:
+    ports: !override
+      - "127.0.0.1:13000:3000"

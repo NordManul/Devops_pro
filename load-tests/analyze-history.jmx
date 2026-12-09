@@ -25,7 +25,7 @@
       <hashTree>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Upload browser history" enabled="true">
           <stringProp name="HTTPSampler.domain">127.0.0.1</stringProp>
-          <stringProp name="HTTPSampler.port">8000</stringProp>
+          <stringProp name="HTTPSampler.port">${__P(port,8000)}</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
           <stringProp name="HTTPSampler.path">/api/analyze</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -56,6 +56,15 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
             <intProp name="Assertion.test_type">8</intProp>
           </ResponseAssertion>
+          <hashTree/>
+          <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Validate analyzed visits when expectedVisits is set" enabled="true">
+            <stringProp name="JMES_PATH">`${__P(expectedVisits,-1)}` == `-1` || (summary.visits_analyzed == `${__P(expectedVisits,-1)}` &amp;&amp; summary.truncated == `false`)</stringProp>
+            <stringProp name="EXPECTED_VALUE">true</stringProp>
+            <boolProp name="JSONVALIDATION">true</boolProp>
+            <boolProp name="EXPECT_NULL">false</boolProp>
+            <boolProp name="INVERT">false</boolProp>
+            <boolProp name="ISREGEX">false</boolProp>
+          </JMESPathAssertion>
           <hashTree/>
         </hashTree>
       </hashTree>
