@@ -10,5 +10,9 @@ COPY api/ ./api/
 COPY data/demo/demo_history.sqlite ./data/demo/demo_history.sqlite
 ENV PYTHONPATH=/app/src
 
+RUN groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid app --create-home --shell /usr/sbin/nologin app
+USER app:app
+
 EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

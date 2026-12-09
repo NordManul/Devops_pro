@@ -49,7 +49,10 @@ jobs:
           docker compose up --build --wait --wait-timeout 90
 
       - name: Verify API, Prometheus and Grafana
-        run: python scripts/ci/smoke_compose.py
+        run: |
+          test "$(docker compose exec -T app id -u)" = 10001
+          echo 'OK: the API container runs as UID 10001'
+          python scripts/ci/smoke_compose.py
 
       - name: Collect Compose diagnostics
         if: failure() && steps.compose.outputs.configured == 'true'
