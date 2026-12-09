@@ -22,7 +22,28 @@ Devops_pro — локальный анализатор истории брауз
 - [Конфигурация Docker Compose](docker-compose.yml)
 - [Workflow публикации в GHCR и проверки скачанного образа](.github/workflows/release.yml)
 
-### Версионированный образ приложения
+### Публичный Docker-образ v1.0.1
+
+Релиз от 9 декабря 2026 года опубликован как `ghcr.io/nordmanul/devops_pro:v1.0.1`. [Git-тег `v1.0.1`](https://github.com/NordManul/Devops_pro/tree/v1.0.1) указывает на [коммит `4024d165`](https://github.com/NordManul/Devops_pro/commit/4024d165c7f8ea62accf36effc43057392942659).
+
+GitHub Actions проверил образ перед публикацией. Отдельный runner скачал его по digest, сверил метки версии и коммита и подтвердил работу `/health` и `/api/demo` с UID `10001`. На Windows дополнительно проверено скачивание с отдельной чистой конфигурацией Docker. [Публикация образа](https://github.com/NordManul/Devops_pro/actions/runs/48313686132/job/148346041058) · [Проверка скачанного образа](https://github.com/NordManul/Devops_pro/actions/runs/48313686132/job/148346320588)
+
+```bash
+image=ghcr.io/nordmanul/devops_pro@sha256:487fc4fb4fb87004c31f2c2cd880995557e01d6ffa28b067d607169ac9b90253
+docker pull "$image"
+docker run --rm -p 127.0.0.1:18080:8000 "$image"
+```
+
+В другом терминале проверьте API:
+
+```bash
+curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:18080/health
+curl -fsS http://127.0.0.1:18080/api/demo
+```
+
+Ожидаемые результаты — `{"status":"ok","model_loaded":false}` для `/health` и `summary.visits_analyzed: 3` для `/api/demo`.
+
+### Локальное сохранение и загрузка образа v1.0.0
 
 8 декабря 2026 года собран образ `devops-pro:1.0.0` из [коммита `00709d2d`](https://github.com/NordManul/Devops_pro/commit/00709d2d8a02272252def0e00943da91c5f827da). Полный SHA записан в метку образа `org.opencontainers.image.revision`.
 
