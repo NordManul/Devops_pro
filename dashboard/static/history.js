@@ -9,8 +9,8 @@ const status = byId("status");
 const labels = {
   review: "Требует проверки",
   unscored: "Без оценки модели",
-  phishing: "Повышенная оценка риска",
-  safe: "Ниже порога модели",
+  phishing: "Требует проверки",
+  safe: "Проверка пройдена",
 };
 const dates = new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "medium", timeStyle: "medium", timeZone: "UTC",
@@ -44,7 +44,7 @@ function showEvent(event) {
     ["Адрес", event.url],
     ["Тип перехода", event.transition_type],
     ["Оценка", labels[event.verdict] || event.verdict],
-    ["Вероятность по модели", event.phishing_probability == null ? "Нет оценки" : percentages.format(event.phishing_probability)],
+    ["Оценка риска по модели", event.phishing_probability == null ? "Нет оценки" : percentages.format(event.phishing_probability)],
   ]) {
     details.append(element("dt", label), element("dd", value));
   }

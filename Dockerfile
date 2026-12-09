@@ -9,6 +9,7 @@ COPY src/ ./src/
 COPY api/ ./api/
 COPY dashboard/index.html ./dashboard/
 COPY dashboard/static/ ./dashboard/static/
+COPY models/url-phishing-v1.json.gz ./models/url-phishing-v1.json.gz
 COPY data/demo/demo_history.sqlite ./data/demo/demo_history.sqlite
 ENV PYTHONPATH=/app/src
 

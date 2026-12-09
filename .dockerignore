@@ -3,6 +3,9 @@
 !requirements-api.txt
 !api/
 !api/*.py
+!models/
+models/*
+!models/url-phishing-v1.json.gz
 !dashboard/
 !dashboard/index.html
 !dashboard/static/
