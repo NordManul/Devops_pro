@@ -42,6 +42,7 @@ jobs:
         env:
           GHCR_TOKEN: ${{ github.token }}
           IMAGE: ${{ steps.build.outputs.image }}
+          REVISION: ${{ steps.build.outputs.revision }}
         run: |
           set -o pipefail
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
@@ -51,6 +52,14 @@ jobs:
             echo "Could not read the published image digest" >&2
             exit 1
           fi
+          revision_tag="sha-$REVISION"
+          docker image tag "$IMAGE:$GITHUB_REF_NAME" "$IMAGE:$revision_tag"
+          docker image push "$IMAGE:$revision_tag" | tee "$RUNNER_TEMP/docker-sha-push.log"
+          if ! grep -Fq "$revision_tag: digest: $digest " "$RUNNER_TEMP/docker-sha-push.log"; then
+            echo "The source revision tag did not publish the release digest" >&2
+            exit 1
+          fi
+
           printf 'image_ref=%s@%s\n' "$IMAGE" "$digest" >> "$GITHUB_OUTPUT"
 
   verify-pull:
@@ -81,6 +90,7 @@ jobs:
           {
             echo '## Verified Docker image'
             printf -- '- Git tag: `%s`\n- Source commit: `%s`\n- Registry reference: `%s`\n' "$GITHUB_REF_NAME" "$REVISION" "$IMAGE_REF"
+            printf -- '- Source revision tag: `%s:sha-%s`\n' "${IMAGE_REF%@*}" "$REVISION"
             printf -- '- Pull command: `docker pull %s`\n' "$IMAGE_REF"
             echo '- Runtime checks: UID 10001, dashboard, health, demo, history upload and metrics.'
           } >> "$GITHUB_STEP_SUMMARY"
