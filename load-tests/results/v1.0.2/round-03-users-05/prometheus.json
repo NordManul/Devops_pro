@@ -1,0 +1,1100 @@
+{
+  "first_scrape_epoch": 1796829748.773,
+  "last_scrape_epoch": 1796829823.773,
+  "start_epoch": 1796829758.036,
+  "end_epoch": 1796829818.109,
+  "instant": {
+    "uploads_by_status": {
+      "query": "sum by (status) ((api_http_requests_total{job=\"app\",route=\"/api/analyze\"} @ 1796829823.773) - ((api_http_requests_total{job=\"app\",route=\"/api/analyze\"} @ 1796829748.773) or (0 * (api_http_requests_total{job=\"app\",route=\"/api/analyze\"} @ 1796829823.773))))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "status": "200"
+              },
+              "value": [
+                1796829825.962,
+                "475"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "api_p95_ms": {
+      "query": "1000 * histogram_quantile(0.95, sum by (le) ((api_http_request_duration_seconds_bucket{job=\"app\",route=\"/api/analyze\"} @ 1796829823.773) - ((api_http_request_duration_seconds_bucket{job=\"app\",route=\"/api/analyze\"} @ 1796829748.773) or (0 * (api_http_request_duration_seconds_bucket{job=\"app\",route=\"/api/analyze\"} @ 1796829823.773)))))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1796829825.964,
+                "861.9186046511628"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "analysis_p95_ms": {
+      "query": "1000 * histogram_quantile(0.95, sum by (le) ((api_history_analysis_duration_seconds_bucket{job=\"app\",mode=\"upload\"} @ 1796829823.773) - ((api_history_analysis_duration_seconds_bucket{job=\"app\",mode=\"upload\"} @ 1796829748.773) or (0 * (api_history_analysis_duration_seconds_bucket{job=\"app\",mode=\"upload\"} @ 1796829823.773)))))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1796829825.966,
+                "748.731884057971"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "series": {
+    "available": {
+      "query": "up{job=\"app\"}",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "matrix",
+          "result": [
+            {
+              "metric": {
+                "__name__": "up",
+                "instance": "app:8000",
+                "job": "app"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "1"
+                ],
+                [
+                  1796829773.036,
+                  "1"
+                ],
+                [
+                  1796829788.036,
+                  "1"
+                ],
+                [
+                  1796829803.036,
+                  "1"
+                ],
+                [
+                  1796829818.036,
+                  "1"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uploads": {
+      "query": "api_http_requests_total{job=\"app\",route=\"/api/analyze\"}",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "matrix",
+          "result": [
+            {
+              "metric": {
+                "__name__": "api_http_requests_total",
+                "instance": "app:8000",
+                "job": "app",
+                "route": "/api/analyze",
+                "status": "200"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6953"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "api_buckets": {
+      "query": "api_http_request_duration_seconds_bucket{job=\"app\",route=\"/api/analyze\"}",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "matrix",
+          "result": [
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "+Inf",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6953"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.005",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "0"
+                ],
+                [
+                  1796829773.036,
+                  "0"
+                ],
+                [
+                  1796829788.036,
+                  "0"
+                ],
+                [
+                  1796829803.036,
+                  "0"
+                ],
+                [
+                  1796829818.036,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.01",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "0"
+                ],
+                [
+                  1796829773.036,
+                  "0"
+                ],
+                [
+                  1796829788.036,
+                  "0"
+                ],
+                [
+                  1796829803.036,
+                  "0"
+                ],
+                [
+                  1796829818.036,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.025",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "0"
+                ],
+                [
+                  1796829773.036,
+                  "0"
+                ],
+                [
+                  1796829788.036,
+                  "0"
+                ],
+                [
+                  1796829803.036,
+                  "0"
+                ],
+                [
+                  1796829818.036,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.05",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "3821"
+                ],
+                [
+                  1796829773.036,
+                  "3823"
+                ],
+                [
+                  1796829788.036,
+                  "3823"
+                ],
+                [
+                  1796829803.036,
+                  "3823"
+                ],
+                [
+                  1796829818.036,
+                  "3823"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.075",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4102"
+                ],
+                [
+                  1796829773.036,
+                  "4105"
+                ],
+                [
+                  1796829788.036,
+                  "4105"
+                ],
+                [
+                  1796829803.036,
+                  "4105"
+                ],
+                [
+                  1796829818.036,
+                  "4105"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.1",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4122"
+                ],
+                [
+                  1796829773.036,
+                  "4125"
+                ],
+                [
+                  1796829788.036,
+                  "4125"
+                ],
+                [
+                  1796829803.036,
+                  "4125"
+                ],
+                [
+                  1796829818.036,
+                  "4125"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.25",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4229"
+                ],
+                [
+                  1796829773.036,
+                  "4234"
+                ],
+                [
+                  1796829788.036,
+                  "4234"
+                ],
+                [
+                  1796829803.036,
+                  "4235"
+                ],
+                [
+                  1796829818.036,
+                  "4236"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.5",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4981"
+                ],
+                [
+                  1796829773.036,
+                  "4994"
+                ],
+                [
+                  1796829788.036,
+                  "5000"
+                ],
+                [
+                  1796829803.036,
+                  "5034"
+                ],
+                [
+                  1796829818.036,
+                  "5043"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.75",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "5678"
+                ],
+                [
+                  1796829773.036,
+                  "5720"
+                ],
+                [
+                  1796829788.036,
+                  "5829"
+                ],
+                [
+                  1796829803.036,
+                  "5954"
+                ],
+                [
+                  1796829818.036,
+                  "6046"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "1.0",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "5707"
+                ],
+                [
+                  1796829773.036,
+                  "5751"
+                ],
+                [
+                  1796829788.036,
+                  "5866"
+                ],
+                [
+                  1796829803.036,
+                  "5997"
+                ],
+                [
+                  1796829818.036,
+                  "6109"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "10.0",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6953"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "2.5",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6953"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "5.0",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6953"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_http_request_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "7.5",
+                "route": "/api/analyze"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6953"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "analysis_buckets": {
+      "query": "api_history_analysis_duration_seconds_bucket{job=\"app\",mode=\"upload\"}",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "matrix",
+          "result": [
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "+Inf",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6954"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.005",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "0"
+                ],
+                [
+                  1796829773.036,
+                  "0"
+                ],
+                [
+                  1796829788.036,
+                  "0"
+                ],
+                [
+                  1796829803.036,
+                  "0"
+                ],
+                [
+                  1796829818.036,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.01",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "0"
+                ],
+                [
+                  1796829773.036,
+                  "0"
+                ],
+                [
+                  1796829788.036,
+                  "0"
+                ],
+                [
+                  1796829803.036,
+                  "0"
+                ],
+                [
+                  1796829818.036,
+                  "0"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.025",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "3501"
+                ],
+                [
+                  1796829773.036,
+                  "3503"
+                ],
+                [
+                  1796829788.036,
+                  "3503"
+                ],
+                [
+                  1796829803.036,
+                  "3503"
+                ],
+                [
+                  1796829818.036,
+                  "3503"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.05",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4137"
+                ],
+                [
+                  1796829773.036,
+                  "4141"
+                ],
+                [
+                  1796829788.036,
+                  "4141"
+                ],
+                [
+                  1796829803.036,
+                  "4141"
+                ],
+                [
+                  1796829818.036,
+                  "4141"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.075",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4146"
+                ],
+                [
+                  1796829773.036,
+                  "4151"
+                ],
+                [
+                  1796829788.036,
+                  "4151"
+                ],
+                [
+                  1796829803.036,
+                  "4151"
+                ],
+                [
+                  1796829818.036,
+                  "4151"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.1",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4161"
+                ],
+                [
+                  1796829773.036,
+                  "4166"
+                ],
+                [
+                  1796829788.036,
+                  "4166"
+                ],
+                [
+                  1796829803.036,
+                  "4166"
+                ],
+                [
+                  1796829818.036,
+                  "4166"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.25",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "4263"
+                ],
+                [
+                  1796829773.036,
+                  "4269"
+                ],
+                [
+                  1796829788.036,
+                  "4269"
+                ],
+                [
+                  1796829803.036,
+                  "4270"
+                ],
+                [
+                  1796829818.036,
+                  "4271"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.5",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "5175"
+                ],
+                [
+                  1796829773.036,
+                  "5191"
+                ],
+                [
+                  1796829788.036,
+                  "5198"
+                ],
+                [
+                  1796829803.036,
+                  "5251"
+                ],
+                [
+                  1796829818.036,
+                  "5265"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "0.75",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "5683"
+                ],
+                [
+                  1796829773.036,
+                  "5728"
+                ],
+                [
+                  1796829788.036,
+                  "5840"
+                ],
+                [
+                  1796829803.036,
+                  "5968"
+                ],
+                [
+                  1796829818.036,
+                  "6067"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "1.0",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "5713"
+                ],
+                [
+                  1796829773.036,
+                  "5758"
+                ],
+                [
+                  1796829788.036,
+                  "5872"
+                ],
+                [
+                  1796829803.036,
+                  "6003"
+                ],
+                [
+                  1796829818.036,
+                  "6115"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "10.0",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6954"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "2.5",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6954"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "5.0",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6954"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "api_history_analysis_duration_seconds_bucket",
+                "instance": "app:8000",
+                "job": "app",
+                "le": "7.5",
+                "mode": "upload"
+              },
+              "values": [
+                [
+                  1796829758.036,
+                  "6909"
+                ],
+                [
+                  1796829773.036,
+                  "6954"
+                ],
+                [
+                  1796829788.036,
+                  "7068"
+                ],
+                [
+                  1796829803.036,
+                  "7199"
+                ],
+                [
+                  1796829818.036,
+                  "7311"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
