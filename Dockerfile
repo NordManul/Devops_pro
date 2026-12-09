@@ -7,6 +7,8 @@ RUN python -m pip install --no-cache-dir -r requirements-api.txt
 
 COPY src/ ./src/
 COPY api/ ./api/
+COPY dashboard/index.html ./dashboard/
+COPY dashboard/static/ ./dashboard/static/
 COPY data/demo/demo_history.sqlite ./data/demo/demo_history.sqlite
 ENV PYTHONPATH=/app/src
 

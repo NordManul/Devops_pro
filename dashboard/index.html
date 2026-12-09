@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Анализ истории браузера</title>
+  <link rel="stylesheet" href="/dashboard/static/history.css">
+  <script src="/dashboard/static/history.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <strong>Devops_pro</strong>
+    <a href="/docs">Документация API</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="heading">
+      <h1 id="heading">Анализ истории браузера</h1>
+      <p>Посещения, домены и признаки адресов для ручной проверки.</p>
+      <div class="actions">
+        <button id="demo" class="primary" type="button">Открыть демо</button>
+        <button id="upload" type="button">Загрузить историю</button>
+        <input id="file" type="file" hidden>
+      </div>
+      <p class="hint">Для загрузки выберите копию файла History из закрытого Chromium-браузера.</p>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <div id="results" hidden>
+      <section aria-labelledby="overview">
+        <h2 id="overview">Сводка</h2>
+        <dl class="stats">
+          <div><dt>Посещений в файле</dt><dd id="total"></dd></div>
+          <div><dt>Обработано</dt><dd id="analyzed"></dd></div>
+          <div><dt>Уникальных доменов</dt><dd id="domains-total"></dd></div>
+          <div><dt>Для проверки</dt><dd id="review-total"></dd></div>
+        </dl>
+      </section>
+      <section class="toolbar" aria-label="Фильтр истории">
+        <label for="domain">Фильтр по домену</label>
+        <input id="domain" type="search" placeholder="Например, example.org">
+        <p id="match-count" role="status"></p>
+      </section>
+      <section class="panel" aria-labelledby="domains-heading">
+        <h2 id="domains-heading">Домены</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th scope="col">Домен</th><th scope="col">Визиты</th><th scope="col">URL</th><th scope="col">Для проверки</th></tr></thead>
+            <tbody id="domain-rows"></tbody>
+          </table>
+        </div>
+        <p id="no-domains" class="hint" hidden>Домены не найдены.</p>
+      </section>
+      <div class="details-grid">
+        <section class="panel" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading">Временная шкала</h2>
+          <ol id="timeline" class="timeline"></ol>
+          <p id="no-events" class="hint" hidden>Подходящих посещений нет.</p>
+        </section>
+        <section class="panel" aria-labelledby="event-heading">
+          <h2 id="event-heading">Карточка события</h2>
+          <p id="no-selection" class="hint">Выберите посещение во временной шкале.</p>
+          <div id="event" hidden></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

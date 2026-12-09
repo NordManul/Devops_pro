@@ -29,7 +29,12 @@ docker compose up -d --build --wait
 Compose запускает API, Prometheus и Grafana. Для запуска только анализатора
 используйте `docker compose up -d --build --wait app`.
 
-Откройте [Swagger UI](http://127.0.0.1:8000/docs) и выполните `GET /api/demo`.
+Откройте [экран анализа](http://127.0.0.1:8000/) и нажмите **Открыть демо**
+или **Загрузить историю**. Сводка и временная шкала появятся после обработки.
+Фильтр по домену применяется к спискам, а нажатие на визит открывает карточку
+события. Время посещений отображается в UTC.
+
+Для проверки API откройте [Swagger UI](http://127.0.0.1:8000/docs) и выполните `GET /api/demo`.
 В ответе будет 3 посещения, 2 домена и 1 адрес для проверки.
 В `POST /api/analyze` используйте тот же [синтетический файл](data/demo/demo_history.sqlite)
 или копию своего `History`.
@@ -147,10 +152,14 @@ python -m pytest -m collector_env tests/test_readiness.py -v
 В Grafana автоматически доступны источник Prometheus и дашборд «ML-Project-Logs — API».
 Prometheus собирает метрики анализатора с `/metrics`. Откройте Prometheus и выполните
 запрос `up{job="app"}`. Значение `1` означает, что Prometheus получает метрики API.
+`api_http_request_duration_seconds` измеряет полный HTTP-запрос.
+`api_history_analysis_duration_seconds` измеряет чтение SQLite и анализ без
+приёма файла по HTTP. У метрики два режима `demo` и `upload`.
 Остановить стенд можно командой `docker compose down`.
 
 | Сервис | Локальный адрес |
 | --- | --- |
+| Экран анализа | [127.0.0.1:8000](http://127.0.0.1:8000/) |
 | Swagger UI | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
 | Prometheus | [127.0.0.1:9090](http://127.0.0.1:9090) |
 | Grafana | [127.0.0.1:3000](http://127.0.0.1:3000) |

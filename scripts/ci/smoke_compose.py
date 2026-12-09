@@ -42,6 +42,11 @@ def has_samples(payload):
 
 
 def check_api(client):
+    for path in ("/", "/dashboard/static/history.js", "/dashboard/static/history.css"):
+        response = client.get(f"{API_URL}{path}")
+        response.raise_for_status()
+    print("OK: dashboard and static assets", flush=True)
+
     response = client.get(f"{API_URL}/health")
     response.raise_for_status()
     if response.json().get("status") != "ok":
@@ -88,6 +93,16 @@ def check_monitoring(client):
         "Prometheus received the successful upload counter",
         has_samples,
         params={"query": SUCCESSFUL_UPLOADS},
+    )
+
+    wait_for_json(
+        client,
+        query_url,
+        "Prometheus received the upload analysis histogram",
+        has_samples,
+        params={
+            "query": 'api_history_analysis_duration_seconds_count{job="app",mode="upload"} >= 1'
+        },
     )
 
     dashboard = json.loads(DASHBOARD_FILE.read_text(encoding="utf-8"))

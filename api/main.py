@@ -12,7 +12,8 @@ from http import HTTPStatus
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from python_multipart.exceptions import MultipartParseError
 from python_multipart.multipart import parse_options_header
 from starlette.concurrency import run_in_threadpool
@@ -25,6 +26,7 @@ from browser_threat_detector.ingestion.history_reader import HistoryError, read_
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_PATH = ROOT / "data/demo/demo_history.sqlite"
+DASHBOARD = ROOT / "dashboard"
 DEFAULT_MAX_BYTES = 64 * 1024 * 1024
 DEFAULT_MAX_ROWS = 5000
 MULTIPART_OVERHEAD = 64 * 1024
@@ -51,9 +53,12 @@ async def _limited_body(request: Request, limit: int):
         yield chunk
 
 
-def _analyze_path(path, mode, filename, model, threshold, max_rows, max_bytes):
-    result = read_history(path, max_rows=max_rows, max_bytes=max_bytes)
-    payload = analyze_history(result, model, threshold=threshold)
+def _analyze_path(
+    path, mode, filename, model, threshold, max_rows, max_bytes, duration
+):
+    with duration.labels(mode=mode).time():
+        result = read_history(path, max_rows=max_rows, max_bytes=max_bytes)
+        payload = analyze_history(result, model, threshold=threshold)
     payload["source"] = {
         "filename": filename,
         "size_bytes": path.stat().st_size,
@@ -62,13 +67,20 @@ def _analyze_path(path, mode, filename, model, threshold, max_rows, max_bytes):
     return payload
 
 
-def _analyze_upload(upload, model, threshold, max_rows, max_bytes):
+def _analyze_upload(upload, model, threshold, max_rows, max_bytes, duration):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "upload.sqlite"
         with path.open("wb") as target:
             shutil.copyfileobj(upload.file, target)
         return _analyze_path(
-            path, "upload", upload.filename, model, threshold, max_rows, max_bytes
+            path,
+            "upload",
+            upload.filename,
+            model,
+            threshold,
+            max_rows,
+            max_bytes,
+            duration,
         )
 
 
@@ -101,7 +113,17 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="Browser History Analyzer", version="1.0.0", lifespan=lifespan)
-    install_metrics(app)
+    analysis_duration = install_metrics(app)
+    app.mount(
+        "/dashboard/static",
+        StaticFiles(directory=DASHBOARD / "static"),
+        name="dashboard-static",
+    )
+
+    @app.get("/", include_in_schema=False)
+    def dashboard():
+        return FileResponse(DASHBOARD / "index.html")
+
     app.state.model = model
 
     @app.exception_handler(HistoryError)
@@ -176,7 +198,13 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
             if upload.size is not None and upload.size > max_bytes:
                 raise BodyTooLarge("Upload exceeds the configured limit")
             return await run_in_threadpool(
-                _analyze_upload, upload, app.state.model, threshold, max_rows, max_bytes
+                _analyze_upload,
+                upload,
+                app.state.model,
+                threshold,
+                max_rows,
+                max_bytes,
+                analysis_duration,
             )
         finally:
             await form.close()
@@ -205,6 +233,7 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
             threshold,
             max_rows,
             max_bytes,
+            analysis_duration,
         )
 
     return app

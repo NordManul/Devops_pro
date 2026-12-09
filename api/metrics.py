@@ -12,7 +12,7 @@ from prometheus_client import (
 MONITORED_ROUTES = {"/health", "/api/demo", "/api/analyze"}
 
 
-def install_metrics(app: FastAPI) -> None:
+def install_metrics(app: FastAPI) -> Histogram:
     registry = CollectorRegistry()
     requests = Counter(
         "api_http_requests_total",
@@ -24,6 +24,13 @@ def install_metrics(app: FastAPI) -> None:
         "api_http_request_duration_seconds",
         "HTTP request duration in seconds",
         ("route",),
+        registry=registry,
+    )
+
+    analysis_duration = Histogram(
+        "api_history_analysis_duration_seconds",
+        "SQLite read and analysis duration in seconds",
+        ("mode",),
         registry=registry,
     )
 
@@ -49,3 +56,5 @@ def install_metrics(app: FastAPI) -> None:
             generate_latest(registry),
             headers={"Content-Type": CONTENT_TYPE_LATEST},
         )
+
+    return analysis_duration

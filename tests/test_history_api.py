@@ -131,3 +131,41 @@ def test_bad_row_does_not_break_other_visits(client):
     assert response.status_code == 200
     assert response.json()["summary"]["skipped_rows"] == 1
     assert response.json()["summary"]["visits_analyzed"] == 2
+
+
+def test_dashboard_and_assets_are_served(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "Открыть демо" in page.text
+    for name in ("history.js", "history.css"):
+        path = f"/dashboard/static/{name}"
+        assert path in page.text
+        assert client.get(path).status_code == 200
+
+
+def test_metrics_keep_http_and_analysis_duration_separate(client):
+    assert client.get("/api/demo").status_code == 200
+    assert upload(client, DEMO.read_bytes()).status_code == 200
+    assert client.post("/api/analyze").status_code == 422
+
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert (
+        'api_http_requests_total{route="/api/analyze",status="200"} 1.0'
+        in response.text
+    )
+    assert (
+        'api_http_requests_total{route="/api/analyze",status="422"} 1.0'
+        in response.text
+    )
+    assert (
+        'api_http_request_duration_seconds_count{route="/api/analyze"} 2.0'
+        in response.text
+    )
+    assert (
+        'api_history_analysis_duration_seconds_count{mode="demo"} 1.0' in response.text
+    )
+    assert (
+        'api_history_analysis_duration_seconds_count{mode="upload"} 1.0'
+        in response.text
+    )

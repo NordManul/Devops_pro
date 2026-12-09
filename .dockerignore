@@ -3,6 +3,11 @@
 !requirements-api.txt
 !api/
 !api/*.py
+!dashboard/
+!dashboard/index.html
+!dashboard/static/
+!dashboard/static/history.css
+!dashboard/static/history.js
 !src/
 !src/**/
 !src/**/*.py
