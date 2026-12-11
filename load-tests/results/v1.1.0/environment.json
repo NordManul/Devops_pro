@@ -1,0 +1,24 @@
+{
+  "image": "ghcr.io/nordmanul/devops_pro@sha256:ba1ddab4e501ce1f16e125e06b63f82ece0ca949e40fa2b30052c2179107aaa3",
+  "version": "1.1.0",
+  "source_revision": "31a969cc4803370bbef0693cddf0b4e3151c965c",
+  "os": "Windows-11-10.0.26300-SP0",
+  "host_logical_cpus": 20,
+  "docker_cpus": 20,
+  "docker_memory_bytes": 8180838400,
+  "docker_version": "29.10.1",
+  "java_version": "java version \"24.0.2\" 2025-07-15",
+  "jmeter_distribution": "apache-jmeter-5.6.3",
+  "fixture": "load-test-1000.sqlite",
+  "fixture_visits": 1000,
+  "fixture_bytes": 106496,
+  "fixture_sha256": "d4bb9b163828ed7695141d999dbc63f43946c54eb9b44782662ee88bfd1c836d",
+  "users": [
+    1,
+    5,
+    10
+  ],
+  "rounds": 3,
+  "duration_s": 60,
+  "warmup_s": 10
+}
