@@ -154,7 +154,7 @@ python -m pytest -q
 В GitHub Actions выполняются те же тесты, Ruff и проверка Docker Compose.
 Ruff проверяет порядок и использование импортов по [конфигурации](ruff.toml).
 Список проверяемых файлов и каталогов указан в [workflow](.github/workflows/ci.yml).
-В [PR приёмки первого дня](https://github.com/NordManul/Devops_pro/pull/1)
+В [демонстрационном PR](https://github.com/NordManul/Devops_pro/pull/1)
 сохранены публичные запуски с воспроизведением ошибки multipart и её исправлением.
 [Красный CI](https://github.com/NordManul/Devops_pro/actions/runs/48019604506) ·
 [Зелёный CI](https://github.com/NordManul/Devops_pro/actions/runs/48019742804)
@@ -230,7 +230,7 @@ PROMETHEUS_HOST_PORT=19090 docker compose up -d --build --wait
 Откройте [Prometheus на порту 19090](http://127.0.0.1:19090) и передайте
 `-JprometheusPort=19090` сценарию проверки Prometheus.
 
-[Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md) · [Перекрёстная проверка Дня 3](REPORT.md#перекрёстная-проверка-дня-3)
+[Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md) · [Приёмка v1.1.0](REPORT.md#приёмка-v110)
 
 ## Сценарий показа
 
