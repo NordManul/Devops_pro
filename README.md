@@ -167,6 +167,14 @@ python -m playwright install chromium
 python -m pytest -m collector_env tests/test_readiness.py -v
 ```
 
+Отдельное задание `security` проверяет код API с помощью Bandit, а зависимости
+из `requirements-ci.txt` и `requirements-api.txt` — с помощью `pip-audit`.
+Файлы `bandit.json` и `pip-audit.json` доступны в артефакте `security-reports`.
+Bandit блокирует CI при высокой серьёзности. `pip-audit` завершает проверку
+ошибкой при обнаружении известной уязвимости. Внешний файл `MODEL_PATH` в
+формате pickle допустим только из доверенного источника, встроенная модель
+хранится в JSON. [Конфигурация проверки](.github/workflows/ci.yml)
+
 ## Мониторинг и нагрузочные сценарии
 
 В Grafana автоматически доступны источник Prometheus и дашборд «ML-Project-Logs — API».
@@ -231,6 +239,22 @@ PROMETHEUS_HOST_PORT=19090 docker compose up -d --build --wait
 `-JprometheusPort=19090` сценарию проверки Prometheus.
 
 [Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md) · [Приёмка v1.1.0](REPORT.md#приёмка-v110)
+
+### Проверка оповещения о сбое API
+
+Поднимите Compose-стенд. Если Grafana уже запущена, выполните
+`docker compose restart grafana`, чтобы загрузить правило из файла. В Grafana
+откройте **Alerting → Alert rules** и
+найдите **API недоступен** в папке **Devops_pro**. Правило проверяется каждые
+10 секунд и срабатывает после 30 секунд непрерывной недоступности API.
+
+1. Дождитесь состояния **Normal** и выполните `docker compose stop app`.
+2. Обновляйте список правил в Grafana, пока не появится **Firing**.
+3. Выполните `docker compose start app`. Когда API снова доступен для
+   Prometheus, правило вернётся в **Normal**.
+
+GitHub Actions автоматически проверяет срабатывание и закрытие оповещения
+на отдельном Compose-стенде. [Правило Grafana](monitoring/grafana/provisioning/alerting/api-availability.yml)
 
 ## Сценарий показа
 

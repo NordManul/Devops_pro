@@ -1,5 +1,5 @@
 -r requirements-api.txt
-httpx==0.29.0
+httpx2==2.18.1
 pytest==9.2.0
 PyYAML==6.0.3
 requests==2.34.2

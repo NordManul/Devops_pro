@@ -1,9 +1,10 @@
 import json
 import os
+import subprocess
 import time
 from pathlib import Path
 
-import httpx
+import httpx2
 
 API_URL = "http://127.0.0.1:8000"
 GRAFANA_URL = "http://127.0.0.1:3000"
@@ -14,8 +15,8 @@ SUCCESSFUL_UPLOADS = (
 )
 
 
-def wait_for_json(client, url, description, matches, **request_options):
-    deadline = time.monotonic() + 45
+def wait_for_json(client, url, description, matches, *, timeout=45, **request_options):
+    deadline = time.monotonic() + timeout
     while True:
         try:
             response = client.get(url, **request_options)
@@ -24,7 +25,7 @@ def wait_for_json(client, url, description, matches, **request_options):
                 print(f"OK: {description}", flush=True)
                 return
             problem = "JSON did not contain the expected result"
-        except (httpx.HTTPError, ValueError) as error:
+        except (httpx2.HTTPError, ValueError) as error:
             problem = str(error)
 
         if time.monotonic() >= deadline:
@@ -129,7 +130,40 @@ def check_monitoring(client):
     )
 
 
+def check_availability_alert(client):
+    url = f"{GRAFANA_URL}/api/prometheus/grafana/api/v1/rules"
+    auth = ("admin", os.environ["CI_GRAFANA_PASSWORD"])
+
+    def wait_for_state(state, description):
+        def matches(payload):
+            return any(
+                rule.get("name") == "API недоступен"
+                and rule.get("state") == state
+                and rule.get("health") == "ok"
+                for group in payload.get("data", {}).get("groups", [])
+                for rule in group.get("rules", [])
+            )
+
+        wait_for_json(client, url, description, matches, timeout=90, auth=auth)
+
+    wait_for_state("inactive", "Grafana API alert is normal while the service is healthy")
+    subprocess.run(["docker", "compose", "stop", "app"], check=True, timeout=30)
+    try:
+        wait_for_state("firing", "Grafana API alert fires after the service stops")
+    finally:
+        subprocess.run(["docker", "compose", "start", "app"], check=True, timeout=30)
+
+    wait_for_json(
+        client,
+        f"{API_URL}/health",
+        "API returns healthy with the bundled model after restart",
+        lambda payload: payload == {"status": "ok", "model_loaded": True},
+    )
+    wait_for_state("inactive", "Grafana API alert resolves after the service recovers")
+
+
 if __name__ == "__main__":
-    with httpx.Client(timeout=5, trust_env=False) as client:
+    with httpx2.Client(timeout=5, trust_env=False) as client:
         check_api(client)
         check_monitoring(client)
+        check_availability_alert(client)
