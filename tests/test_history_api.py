@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import create_app
+from browser_threat_detector.analysis.domain_categories import classify_host
 from browser_threat_detector.ingestion.history_reader import read_history
 
 DEMO = Path(__file__).resolve().parents[1] / "data/demo/demo_history.sqlite"
@@ -49,6 +50,27 @@ def test_synthetic_demo_and_upload_agree(client):
     assert event["title"] == "Demo review"
     assert event["visit_time"].endswith("+00:00")
     assert "IP-адрес вместо доменного имени" in event["signals"]
+    assert event["category"] is None
+
+
+def test_local_category_from_uploaded_history(monkeypatch):
+    monkeypatch.setenv("PREDICTION_THRESHOLD", "1")
+    with sqlite3.connect(":memory:") as connection:
+        connection.deserialize(DEMO.read_bytes())
+        connection.execute("UPDATE urls SET url = ? WHERE id = 1", ("https://www.britannica.com/",))
+        connection.commit()
+        with TestClient(create_app()) as client:
+            response = upload(client, connection.serialize())
+    assert response.status_code == 200
+    event = next(row for row in response.json()["events"] if row["domain"] == "britannica.com")
+    assert (event["verdict"], event["category"]) == ("safe", "education")
+
+
+def test_category_lookup_uses_whole_labels_and_skips_public_suffixes():
+    assert classify_host("WWW.BRITANNICA.COM.") == "education"
+    assert classify_host("britannica.com.example.invalid") == "other"
+    assert classify_host("no-existing-label-test-2718.gov.au") == "other"
+    assert classify_host("192.0.2.10") == "other"
 
 
 def test_bundled_model_threshold_override(monkeypatch):
@@ -155,10 +177,15 @@ def test_dashboard_and_assets_are_served(client):
     page = client.get("/")
     assert page.status_code == 200
     assert "Открыть демо" in page.text
+    assert "default-src 'self'" in page.headers["content-security-policy"]
     for name in ("history.js", "history.css"):
         path = f"/dashboard/static/{name}"
         assert path in page.text
         assert client.get(path).status_code == 200
+    for topic in ("social", "news", "entertainment", "shopping", "education", "technology", "other"):
+        cover = client.get(f"/dashboard/static/covers/{topic}.webp")
+        assert cover.status_code == 200
+        assert cover.headers["content-type"] == "image/webp"
 
 
 def test_metrics_keep_http_and_analysis_duration_separate(client):

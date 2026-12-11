@@ -76,7 +76,8 @@
       "visit_count": 2,
       "phishing_probability": 0.0794,
       "verdict": "safe",
-      "signals": []
+      "signals": [],
+      "category": "other"
     },
     {
       "index": 1,
@@ -90,7 +91,8 @@
       "visit_count": 2,
       "phishing_probability": 0.0794,
       "verdict": "safe",
-      "signals": []
+      "signals": [],
+      "category": "other"
     },
     {
       "index": 2,
@@ -108,7 +110,8 @@
         "IP-адрес вместо доменного имени",
         "Подозрительные слова: verify",
         "Соединение без HTTPS"
-      ]
+      ],
+      "category": null
     }
   ],
   "source": {

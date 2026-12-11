@@ -22,10 +22,17 @@ curl -fsS --max-time 5 "$base_url/" |
   python -c 'import sys; assert "/dashboard/static/history.js" in sys.stdin.read()'
 curl -fsS --max-time 5 "$base_url/dashboard/static/history.js" -o /dev/null
 curl -fsS --max-time 5 "$base_url/dashboard/static/history.css" -o /dev/null
+curl -fsS --max-time 5 "$base_url/dashboard/static/covers/education.webp" -o /dev/null
 echo 'OK: dashboard and static assets'
 
 curl -fsS --max-time 5 "$base_url/api/demo" |
-  python -c 'import json, sys; summary = json.load(sys.stdin)["summary"]; assert summary["visits_analyzed"] == 3 and summary["truncated"] is False'
+  python -c '
+import json
+import sys
+data = json.load(sys.stdin)
+assert data["summary"]["visits_analyzed"] == 3 and data["summary"]["truncated"] is False
+assert [event["category"] for event in data["events"]] == ["other", "other", None]
+'
 echo 'OK: GET /api/demo returned all three visits'
 
 curl -fsS --max-time 5 -F 'file=@data/demo/demo_history.sqlite' "$base_url/api/analyze" |

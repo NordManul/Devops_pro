@@ -11,9 +11,13 @@ models/*
 !dashboard/static/
 !dashboard/static/history.css
 !dashboard/static/history.js
+!dashboard/static/covers/
+!dashboard/static/covers/*.webp
 !src/
 !src/**/
 !src/**/*.py
+!src/browser_threat_detector/analysis/data/domain-categories.json.gz
+!src/browser_threat_detector/analysis/data/NOTICE.md
 !data/
 !data/demo/
 !data/demo/demo_history.sqlite
