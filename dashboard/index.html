@@ -3,65 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Анализ истории браузера</title>
+  <title>Devops_pro · Анализ истории браузера</title>
   <link rel="stylesheet" href="/dashboard/static/history.css">
   <script src="/dashboard/static/history.js" defer></script>
 </head>
 <body>
-  <header class="masthead">
-    <strong>Devops_pro</strong>
-    <a href="/docs">Документация API</a>
-  </header>
-  <main>
-    <section class="intro" aria-labelledby="heading">
-      <h1 id="heading">Анализ истории браузера</h1>
-      <p>Посещения, домены и признаки адресов для ручной проверки.</p>
-      <div class="actions">
-        <button id="demo" class="primary" type="button">Открыть демо</button>
-        <button id="upload" type="button">Загрузить историю</button>
+  <div class="workspace">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Devops_pro</div>
+      <div class="source-display">
+        <strong id="source-name">Анализ истории браузера</strong>
+        <small id="source-mode" hidden></small>
+      </div>
+      <div class="commands">
+        <button id="demo" type="button" data-analyze="demo">Открыть демо</button>
+        <button id="upload" class="primary" type="button" data-analyze="upload">Загрузить историю</button>
         <input id="file" type="file" hidden>
+        <label id="domain-filter" class="search" hidden>
+          <span class="sr-only">Фильтр по домену</span>
+          <input id="domain" type="search" placeholder="Фильтр по домену" autocomplete="off">
+        </label>
+        <a id="api-link" class="command-link" href="/docs">Документация API</a>
       </div>
-      <p class="hint">Для загрузки выберите копию файла History из закрытого Chromium-браузера.</p>
-      <p id="status" role="status" aria-live="polite"></p>
-    </section>
-    <div id="results" hidden>
-      <section aria-labelledby="overview">
-        <h2 id="overview">Сводка</h2>
-        <dl class="stats">
-          <div><dt>Посещений в файле</dt><dd id="total"></dd></div>
-          <div><dt>Обработано</dt><dd id="analyzed"></dd></div>
-          <div><dt>Уникальных доменов</dt><dd id="domains-total"></dd></div>
-          <div><dt>Для проверки</dt><dd id="review-total"></dd></div>
-        </dl>
-      </section>
-      <section class="toolbar" aria-label="Фильтр истории">
-        <label for="domain">Фильтр по домену</label>
-        <input id="domain" type="search" placeholder="Например, example.org">
-        <p id="match-count" role="status"></p>
-      </section>
-      <section class="panel" aria-labelledby="domains-heading">
-        <h2 id="domains-heading">Домены</h2>
-        <div class="scroll">
-          <table>
-            <thead><tr><th scope="col">Домен</th><th scope="col">Визиты</th><th scope="col">URL</th><th scope="col">Для проверки</th></tr></thead>
-            <tbody id="domain-rows"></tbody>
-          </table>
+    </header>
+
+    <aside class="sidebar">
+      <nav aria-label="Библиотека истории">
+        <p class="side-label">Библиотека истории</p>
+        <button type="button" data-tab="overview" disabled><span aria-hidden="true">▦</span>Обзор</button>
+        <button type="button" data-tab="calendar" disabled><span aria-hidden="true">▤</span>Календарь</button>
+        <button type="button" data-tab="domains" disabled><span aria-hidden="true">◎</span>Домены</button>
+        <button type="button" data-tab="review" disabled><span aria-hidden="true">ⓘ</span>Требуют проверки <b id="review-count" hidden></b></button>
+      </nav>
+      <div class="source-info">
+        <p class="side-label">Источник</p>
+        <p id="sidebar-source">Файл не выбран</p>
+        <small id="source-period"></small>
+      </div>
+    </aside>
+
+    <main>
+      <p id="status" role="status" class="status"></p>
+
+      <section id="landing" aria-labelledby="heading">
+        <header class="section-header">
+          <h1 id="heading">Анализ истории браузера</h1>
+          <p>Посещения, домены и адреса для ручной проверки.</p>
+        </header>
+        <div class="entry-grid">
+          <section class="entry">
+            <h2>Файл истории</h2>
+            <p>Выберите копию файла History из закрытого Яндекс Браузера, Chrome или Edge.</p>
+            <button type="button" class="primary" data-analyze="upload">Загрузить историю</button>
+          </section>
+          <section class="entry">
+            <h2>Демонстрационная история</h2>
+            <p>Посмотрите обзор, календарь и результаты проверки на примере.</p>
+            <button type="button" data-analyze="demo">Открыть демо</button>
+          </section>
         </div>
-        <p id="no-domains" class="hint" hidden>Домены не найдены.</p>
       </section>
-      <div class="details-grid">
-        <section class="panel" aria-labelledby="timeline-heading">
-          <h2 id="timeline-heading">Временная шкала</h2>
-          <ol id="timeline" class="timeline"></ol>
-          <p id="no-events" class="hint" hidden>Подходящих посещений нет.</p>
+
+      <div id="results" hidden>
+        <section id="overview" data-panel aria-labelledby="overview-month" hidden>
+          <header class="section-header section-heading">
+            <div>
+              <h1 id="overview-month" tabindex="-1"></h1>
+              <p id="overview-summary"></p>
+            </div>
+            <div class="month-nav" aria-label="Месяц обзора">
+              <button type="button" data-month="-1" aria-label="Предыдущий месяц">‹</button>
+              <button type="button" data-month="1" aria-label="Следующий месяц">›</button>
+            </div>
+          </header>
+          <section aria-labelledby="categories-heading">
+            <div class="section-heading">
+              <h2 id="categories-heading">Категории</h2>
+              <small>По числу посещений</small>
+            </div>
+            <div id="category-tiles" class="cover-grid"></div>
+          </section>
+          <section class="review-banner" aria-labelledby="review-banner-heading">
+            <span class="review-symbol" aria-hidden="true">!</span>
+            <div>
+              <h2 id="review-banner-heading">Требуют проверки</h2>
+              <p id="review-banner-count"></p>
+            </div>
+            <button id="open-review" type="button">Открыть список <span aria-hidden="true">›</span></button>
+          </section>
         </section>
-        <section class="panel" aria-labelledby="event-heading">
-          <h2 id="event-heading">Карточка события</h2>
-          <p id="no-selection" class="hint">Выберите посещение во временной шкале.</p>
-          <div id="event" hidden></div>
+
+        <section id="calendar" data-panel aria-labelledby="calendar-heading" hidden>
+          <header class="section-header">
+            <h1 id="calendar-heading" tabindex="-1">Календарь</h1>
+          </header>
+          <div class="calendar-layout">
+            <section class="calendar-card" aria-labelledby="calendar-month">
+              <div class="calendar-header">
+                <button type="button" data-month="-1" aria-label="Предыдущий месяц">‹</button>
+                <h2 id="calendar-month"></h2>
+                <button type="button" data-month="1" aria-label="Следующий месяц">›</button>
+              </div>
+              <div class="weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+              <div id="calendar-days" class="calendar-days" aria-label="Дни месяца"></div>
+            </section>
+            <section class="day-summary" aria-labelledby="day-heading">
+              <h2 id="day-heading"></h2>
+              <p id="day-weekday"></p>
+              <dl class="day-totals" id="day-totals"></dl>
+              <button id="next-review-day" type="button" hidden></button>
+            </section>
+          </div>
+          <div class="section-heading history-heading">
+            <h2>История посещений</h2>
+            <div id="day-filters" class="segmented" aria-label="Результат проверки"></div>
+          </div>
+          <div class="table-wrap">
+            <table class="visit-table" aria-label="История посещений">
+              <thead><tr><th scope="col">Время</th><th scope="col">Страница и адрес</th><th scope="col">Домен</th><th scope="col">Результат проверки</th></tr></thead>
+              <tbody id="day-rows"></tbody>
+            </table>
+          </div>
+          <p id="day-empty" class="empty" hidden></p>
+          <button type="button" class="more" data-more="calendar" hidden>Показать ещё</button>
+          <section id="day-detail" class="detail" aria-label="Карточка посещения" hidden></section>
+          <p id="time-zone" class="time-zone"></p>
+        </section>
+
+        <section id="domains" data-panel aria-labelledby="domains-heading" hidden>
+          <header class="section-header">
+            <h1 id="domains-heading" tabindex="-1">Домены</h1>
+            <p id="domains-period"></p>
+          </header>
+          <div class="section-heading table-controls">
+            <label>Категория <select id="category-filter"><option value="">Все категории</option></select></label>
+            <label>Сортировка <select id="domain-sort">
+              <option value="visits">По посещениям</option><option value="recent">По последнему визиту</option><option value="name">По названию</option>
+            </select></label>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="Посещённые домены">
+              <thead><tr><th scope="col">Домен</th><th scope="col">Категория</th><th scope="col">Посещения</th><th scope="col">Последний визит</th></tr></thead>
+              <tbody id="domain-rows"></tbody>
+            </table>
+          </div>
+          <p id="domains-empty" class="empty" hidden>Подходящих доменов за этот месяц нет.</p>
+          <button type="button" class="more" data-more="domains" hidden>Показать ещё</button>
+        </section>
+
+        <section id="review" data-panel aria-labelledby="review-heading" hidden>
+          <header class="section-header">
+            <h1 id="review-heading" tabindex="-1">Требуют проверки</h1>
+            <p id="review-summary"></p>
+          </header>
+          <div class="section-heading table-controls">
+            <label>Сортировка <select id="review-sort"><option value="recent">Сначала новые</option><option value="risk">По оценке модели</option></select></label>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="Посещения для проверки">
+              <thead><tr><th scope="col">Дата и время</th><th scope="col">Страница и адрес</th><th scope="col">Оценка модели</th></tr></thead>
+              <tbody id="review-rows"></tbody>
+            </table>
+          </div>
+          <p id="review-empty" class="empty" hidden>За этот месяц нет посещений, требующих проверки.</p>
+          <button type="button" class="more" data-more="review" hidden>Показать ещё</button>
+          <section id="review-detail" class="detail" aria-label="Карточка посещения" hidden></section>
         </section>
       </div>
-    </div>
-  </main>
+    </main>
+    <footer id="footer" class="footer" aria-live="polite">Выберите файл истории или откройте демо</footer>
+  </div>
 </body>
 </html>

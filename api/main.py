@@ -134,7 +134,12 @@ def create_app(model=None, model_path: str | None = None) -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     def dashboard():
-        return FileResponse(DASHBOARD / "index.html")
+        return FileResponse(
+            DASHBOARD / "index.html",
+            headers={
+                "Content-Security-Policy": "default-src 'self'; base-uri 'none'; form-action 'self'",
+            },
+        )
 
     app.state.model = model
 

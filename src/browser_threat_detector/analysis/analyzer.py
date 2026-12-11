@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 import tldextract
 
+from browser_threat_detector.analysis.domain_categories import classify_host
 from browser_threat_detector.analysis.url_model import URLModel
 from browser_threat_detector.features.url_features import (
     SUSPICIOUS_KEYWORDS,
@@ -143,6 +144,7 @@ def analyze_history(
                 "url": visit.url,
                 "host": host,
                 "domain": domain,
+                "category": classify_host(host) if verdict == "safe" else None,
                 "title": visit.title,
                 "visit_time": visit.visit_time.isoformat(),
                 "visit_time_raw": visit.visit_time_raw,
