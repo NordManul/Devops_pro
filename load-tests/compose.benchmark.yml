@@ -1,7 +1,7 @@
 services:
   app:
     build: !reset null
-    image: ghcr.io/nordmanul/devops_pro@sha256:ba1ddab4e501ce1f16e125e06b63f82ece0ca949e40fa2b30052c2179107aaa3
+    image: ghcr.io/nordmanul/devops_pro@sha256:749a1f4d27a93012c646a91c54985238609ed69c454bd3d6aa72f7880e004178
     ports: !override
       - "127.0.0.1:18080:8000"
 
