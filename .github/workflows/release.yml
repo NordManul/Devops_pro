@@ -5,7 +5,13 @@ name: Release Docker image
     tags: ['v*.*.*']
 
 jobs:
+  verify-source:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   publish:
+    needs: verify-source
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -20,6 +26,8 @@ jobs:
 
       - name: Build and test the versioned image
         id: build
+        env:
+          CHECKED_REVISION: ${{ needs.verify-source.outputs.revision }}
         run: |
           version="$GITHUB_REF_NAME"
           if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -29,6 +37,12 @@ jobs:
 
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           revision="$(git rev-parse HEAD)"
+          if [[ "$revision" != "$CHECKED_REVISION" ]]; then
+            echo "Release commit $revision differs from CI commit $CHECKED_REVISION" >&2
+            exit 1
+          fi
+          echo "CI verified source commit $revision"
+
           docker build --pull \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.version=${version#v}" \
