@@ -152,6 +152,12 @@ python -m pytest -q
 ```
 
 В GitHub Actions выполняются те же тесты, Ruff и проверка Docker Compose.
+Настройки покрытия находятся в [`.coveragerc`](.coveragerc). В логе шага
+**Run tests with coverage** видны общий процент и непокрытые строки.
+Прогон CI сохраняет артефакт **test-reports** на 14 дней. В разделе **Artifacts**
+скачайте архив, распакуйте его и откройте `htmlcov/index.html`.
+В архиве также есть `coverage.xml` для инструментов анализа и `junit.xml`
+с результатами тестов.
 Ruff проверяет порядок и использование импортов по [конфигурации](ruff.toml).
 Список проверяемых файлов и каталогов указан в [workflow](.github/workflows/ci.yml).
 В [демонстрационном PR](https://github.com/NordManul/Devops_pro/pull/1)

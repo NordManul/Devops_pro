@@ -33,6 +33,7 @@ data/external/*
 # --- Кеши инструментов ---
 .tranco_cache/
 .pytest_cache/
+.coverage
 .ruff_cache/
 
 # Логи mitmproxy

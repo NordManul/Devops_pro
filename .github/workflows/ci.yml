@@ -46,8 +46,24 @@ jobs:
       - name: Run Ruff
         run: python -m ruff check --config ruff.toml api src/browser_threat_detector/analysis src/browser_threat_detector/features/url_features.py src/browser_threat_detector/ingestion/history_reader.py tests/test_history_api.py tests/test_readiness.py scripts/ci/smoke_compose.py
 
-      - name: Run tests
-        run: python -m pytest -q
+      - name: Run tests with coverage
+        id: tests
+        run: |
+          report_dir="$RUNNER_TEMP/test-reports"
+          mkdir -p "$report_dir"
+          python -m pytest -q --cov --cov-report=term-missing \
+            --cov-report="xml:$report_dir/coverage.xml" \
+            --cov-report="html:$report_dir/htmlcov" \
+            --junitxml="$report_dir/junit.xml"
+
+      - name: Upload coverage and test reports
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: ${{ runner.temp }}/test-reports
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Start the Compose stack
         id: compose
