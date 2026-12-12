@@ -1,6 +1,7 @@
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -55,14 +56,18 @@ def test_synthetic_demo_and_upload_agree(client):
 
 def test_local_category_from_uploaded_history(monkeypatch):
     monkeypatch.setenv("PREDICTION_THRESHOLD", "1")
-    with sqlite3.connect(":memory:") as connection:
+    with closing(sqlite3.connect(":memory:")) as connection:
         connection.deserialize(DEMO.read_bytes())
-        connection.execute("UPDATE urls SET url = ? WHERE id = 1", ("https://www.britannica.com/",))
+        connection.execute(
+            "UPDATE urls SET url = ? WHERE id = 1", ("https://www.britannica.com/",)
+        )
         connection.commit()
         with TestClient(create_app()) as client:
             response = upload(client, connection.serialize())
     assert response.status_code == 200
-    event = next(row for row in response.json()["events"] if row["domain"] == "britannica.com")
+    event = next(
+        row for row in response.json()["events"] if row["domain"] == "britannica.com"
+    )
     assert (event["verdict"], event["category"]) == ("safe", "education")
 
 
@@ -81,8 +86,15 @@ def test_bundled_model_threshold_override(monkeypatch):
     assert response.json()["summary"]["suspicious_count"] == 3
 
 
-def test_missing_model_uses_rules(tmp_path):
-    with TestClient(create_app(model_path=str(tmp_path / "missing.json.gz"))) as client:
+@pytest.mark.parametrize(
+    "model_content", [None, b"invalid gzip"], ids=["missing", "corrupt-gzip"]
+)
+def test_unavailable_model_uses_rules(tmp_path, model_content):
+    model_path = tmp_path / "model.json.gz"
+    if model_content is not None:
+        model_path.write_bytes(model_content)
+
+    with TestClient(create_app(model_path=str(model_path))) as client:
         assert client.get("/health").json()["model_loaded"] is False
         response = client.get("/api/demo")
     assert response.status_code == 200
@@ -105,7 +117,7 @@ def test_reader_does_not_change_the_source(tmp_path):
 
 
 def test_valid_database_without_visits(client):
-    with sqlite3.connect(":memory:") as connection:
+    with closing(sqlite3.connect(":memory:")) as connection:
         connection.deserialize(DEMO.read_bytes())
         connection.execute("DELETE FROM visits")
         connection.commit()
@@ -131,7 +143,7 @@ def test_invalid_history(client, data, error):
 
 
 def test_wrong_schema(client):
-    with sqlite3.connect(":memory:") as connection:
+    with closing(sqlite3.connect(":memory:")) as connection:
         connection.execute("CREATE TABLE unrelated (id INTEGER)")
         response = upload(client, connection.serialize())
     assert response.status_code == 400
@@ -163,7 +175,7 @@ def test_size_limit(monkeypatch):
 
 
 def test_bad_row_does_not_break_other_visits(client):
-    with sqlite3.connect(":memory:") as connection:
+    with closing(sqlite3.connect(":memory:")) as connection:
         connection.deserialize(DEMO.read_bytes())
         connection.execute("UPDATE urls SET url = 'http://[' WHERE id = 2")
         connection.commit()
@@ -182,7 +194,15 @@ def test_dashboard_and_assets_are_served(client):
         path = f"/dashboard/static/{name}"
         assert path in page.text
         assert client.get(path).status_code == 200
-    for topic in ("social", "news", "entertainment", "shopping", "education", "technology", "other"):
+    for topic in (
+        "social",
+        "news",
+        "entertainment",
+        "shopping",
+        "education",
+        "technology",
+        "other",
+    ):
         cover = client.get(f"/dashboard/static/covers/{topic}.webp")
         assert cover.status_code == 200
         assert cover.headers["content-type"] == "image/webp"
@@ -214,3 +234,56 @@ def test_metrics_keep_http_and_analysis_duration_separate(client):
         'api_history_analysis_duration_seconds_count{mode="upload"} 1.0'
         in response.text
     )
+
+
+@pytest.mark.parametrize("variable", ["HISTORY_MAX_BYTES", "HISTORY_MAX_ROWS"])
+def test_invalid_history_limits_are_rejected(variable, monkeypatch):
+    monkeypatch.setenv(variable, "0")
+
+    with pytest.raises(ValueError, match=rf"^{variable} must be positive$"):
+        create_app()
+
+
+@pytest.mark.parametrize("threshold", ["-0.1", "1.1"])
+def test_prediction_threshold_outside_unit_interval_is_rejected(threshold, monkeypatch):
+    monkeypatch.setenv("PREDICTION_THRESHOLD", threshold)
+
+    with pytest.raises(
+        ValueError, match="PREDICTION_THRESHOLD must be between 0 and 1"
+    ):
+        create_app()
+
+
+def test_missing_demo_file_returns_not_found(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEMO_HISTORY_PATH", str(tmp_path / "missing.sqlite"))
+    with TestClient(create_app()) as client:
+        response = client.get("/api/demo")
+        health = client.get("/health")
+
+    assert response.status_code == 404
+    assert response.json()["error"] == "demo_not_found"
+    assert health.status_code == 200
+
+
+def test_multipart_without_boundary_returns_bad_request(client):
+    response = client.post(
+        "/api/analyze",
+        content=b"form data",
+        headers={"Content-Type": "multipart/form-data"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_multipart"
+
+
+def test_upload_reports_truncation_when_row_limit_is_reached(monkeypatch):
+    monkeypatch.setenv("HISTORY_MAX_ROWS", "2")
+    with TestClient(create_app()) as client:
+        response = upload(client, DEMO.read_bytes())
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["summary"]["visits_total"] == 3
+    assert payload["summary"]["visits_analyzed"] == 2
+    assert payload["summary"]["truncated"] is True
+    assert len(payload["events"]) == 2

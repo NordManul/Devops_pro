@@ -27,7 +27,9 @@ def load_model():
 
     if not MODEL_PATH.exists():
         print(f"Модель не найдена: {MODEL_PATH}")
-        print("Сначала запусти: python src/browser_threat_detector/rules/train_url_classifier.py")
+        print(
+            "Сначала запусти: python src/browser_threat_detector/rules/train_url_classifier.py"
+        )
         sys.exit(1)
 
     with open(MODEL_PATH, "rb") as f:
@@ -36,6 +38,7 @@ def load_model():
 
 def classify(url: str, pipeline) -> dict:
     import pandas as pd
+
     from browser_threat_detector.features.url_features import extract_url_features
 
     features = extract_url_features(url)

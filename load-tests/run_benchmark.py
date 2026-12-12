@@ -113,7 +113,7 @@ def calculate_jtl(path):
     }
 
 
-def run_jmeter(args, fixture, folder, users, seconds):
+def run_jmeter(args, fixture, folder, users, seconds, *, port=18080):
     folder.mkdir(parents=True)
     jtl = folder / "samples.jtl"
     cmd = [
@@ -126,7 +126,7 @@ def run_jmeter(args, fixture, folder, users, seconds):
         "-t",
         str(ROOT / "load-tests" / "analyze-history.jmx"),
         f"-JhistoryFile={fixture}",
-        "-Jport=18080",
+        f"-Jport={port}",
         f"-Jusers={users}",
         f"-Jduration={seconds}",
         f"-JexpectedVisits={EXPECTED_VISITS}",

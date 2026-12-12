@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -132,7 +132,7 @@ def chrome_time_to_datetime(chrome_timestamp: int):
     if not chrome_timestamp:
         return None
     unix_seconds = chrome_timestamp / 1_000_000 - CHROME_EPOCH_OFFSET
-    return datetime.fromtimestamp(unix_seconds, tz=timezone.utc)
+    return datetime.fromtimestamp(unix_seconds, tz=UTC)
 
 
 def _sqlite_uri(path: Path) -> str:
@@ -224,9 +224,7 @@ def read_history(
             ) from exc
         # Файл недоступен (нет прав, путь исчез) — повтор не поможет.
         if "unable to open" in message:
-            raise HistoryCorrupted(
-                f"Не удалось открыть файл истории: {exc}"
-            ) from exc
+            raise HistoryCorrupted(f"Не удалось открыть файл истории: {exc}") from exc
         raise HistoryCorrupted(f"Ошибка чтения базы истории: {exc}") from exc
     except sqlite3.DatabaseError as exc:
         raise HistoryCorrupted(f"База истории повреждена: {exc}") from exc

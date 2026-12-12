@@ -43,3 +43,11 @@ echo 'OK: the uploaded fixture was analyzed and recorded in /metrics'
 
 test "$(docker exec "$container" id -u)" = 10001
 echo 'OK: the API container runs as UID 10001'
+
+if [[ ${2:-} == "--with-jmeter" ]]; then
+  python load-tests/run_release_smoke.py \
+    --image "$image" --port "$host_port" \
+    --jmeter-home "${JMETER_HOME:?Set JMETER_HOME to the JMeter distribution}" \
+    --java "${JMETER_JAVA:-java}" \
+    --out "${JMETER_REPORT_DIR:?Set JMETER_REPORT_DIR to a new report directory}"
+fi

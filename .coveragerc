@@ -1,0 +1,10 @@
+[run]
+branch = True
+source =
+    api
+    src/browser_threat_detector/analysis
+    browser_threat_detector.features.url_features
+    browser_threat_detector.ingestion.history_reader
+
+[report]
+precision = 2

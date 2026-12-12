@@ -25,8 +25,7 @@ def test_required_packages_importable():
             missing.append(package_name)
 
     assert not missing, (
-        f"Не установлены пакеты: {missing}. "
-        f"Установи: pip install {' '.join(missing)}"
+        f"Не установлены пакеты: {missing}. Установи: pip install {' '.join(missing)}"
     )
 
 
@@ -70,7 +69,9 @@ def test_config_has_required_paths():
 
     assert "paths" in config, "В config.yaml нет секции paths"
     assert "processed_dir" in config["paths"], "В config.yaml нет paths.processed_dir"
-    assert "external_dataset" in config["paths"], "В config.yaml нет paths.external_dataset"
+    assert "external_dataset" in config["paths"], (
+        "В config.yaml нет paths.external_dataset"
+    )
 
 
 def test_output_directories_are_writable():

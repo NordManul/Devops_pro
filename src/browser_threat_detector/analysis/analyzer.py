@@ -121,7 +121,9 @@ def analyze_history(
     if pipeline is None:
         probabilities = [None] * len(prepared)
     elif isinstance(pipeline, URLModel):
-        probabilities = [pipeline.score_url(visit.url) for visit, _, _, _, _ in prepared]
+        probabilities = [
+            pipeline.score_url(visit.url) for visit, _, _, _, _ in prepared
+        ]
     else:
         import pandas as pd
 

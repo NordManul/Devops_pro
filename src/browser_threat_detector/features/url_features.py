@@ -20,12 +20,26 @@ _tld_extractor = tldextract.TLDExtract(cache_dir=None, suffix_list_urls=())
 
 
 SUSPICIOUS_KEYWORDS = [
-    "login", "verify", "secure", "account", "bank", "update",
-    "confirm", "signin", "password", "billing", "suspended",
+    "login",
+    "verify",
+    "secure",
+    "account",
+    "bank",
+    "update",
+    "confirm",
+    "signin",
+    "password",
+    "billing",
+    "suspended",
 ]
 
 URL_SHORTENERS = [
-    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd",
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
 ]
 
 
@@ -132,7 +146,6 @@ def extract_url_features(url: str) -> dict:
         "has_deep_path": int(len(path_segments) > 1),
         "has_query": int(bool(query)),
         "tail_length_bucket": tail_length_bucket,
-
         # Посимвольные признаки — ТОЛЬКО по маршруту (домен + первый
         # сегмент пути), не по хвосту с произвольным ID/названием
         "num_dots": route_string.count("."),
@@ -141,16 +154,13 @@ def extract_url_features(url: str) -> dict:
         "num_digits": sum(c.isdigit() for c in route_string),
         "digit_ratio": (
             sum(c.isdigit() for c in route_string) / len(route_string)
-            if route_string else 0
+            if route_string
+            else 0
         ),
-
         "subdomain_count": subdomain_count,
         "has_ip_instead_of_domain": int(has_ip_instead_of_domain(hostname)),
-
         "domain_entropy": shannon_entropy(domain),
-
         "is_https": int(parsed.scheme == "https"),
-
         # Ключевые слова — сканируем ВЕСЬ URL, позиция не важна
         # (login/verify подозрительны и в маршруте, и в хвосте)
         "has_suspicious_keyword": int(
@@ -159,11 +169,9 @@ def extract_url_features(url: str) -> dict:
         "suspicious_keyword_count": sum(
             1 for kw in SUSPICIOUS_KEYWORDS if kw in url.lower()
         ),
-
         "is_url_shortener": int(
             any(shortener in full_domain for shortener in URL_SHORTENERS)
         ),
-
         "tld": suffix,
     }
 

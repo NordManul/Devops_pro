@@ -146,7 +146,9 @@ def check_availability_alert(client):
 
         wait_for_json(client, url, description, matches, timeout=90, auth=auth)
 
-    wait_for_state("inactive", "Grafana API alert is normal while the service is healthy")
+    wait_for_state(
+        "inactive", "Grafana API alert is normal while the service is healthy"
+    )
     subprocess.run(["docker", "compose", "stop", "app"], check=True, timeout=30)
     try:
         wait_for_state("firing", "Grafana API alert fires after the service stops")
