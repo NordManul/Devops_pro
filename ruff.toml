@@ -1,2 +1,12 @@
+target-version = "py313"
+include = [
+    "api/**/*.py",
+    "src/browser_threat_detector/analysis/**/*.py",
+    "src/browser_threat_detector/features/url_features.py",
+    "src/browser_threat_detector/ingestion/history_reader.py",
+    "tests/**/*.py",
+    "scripts/ci/smoke_compose.py",
+]
+
 [lint]
-select = ["I001", "F401"]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "C4", "SIM"]

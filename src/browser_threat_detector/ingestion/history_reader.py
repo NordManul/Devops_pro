@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -132,7 +132,7 @@ def chrome_time_to_datetime(chrome_timestamp: int):
     if not chrome_timestamp:
         return None
     unix_seconds = chrome_timestamp / 1_000_000 - CHROME_EPOCH_OFFSET
-    return datetime.fromtimestamp(unix_seconds, tz=timezone.utc)
+    return datetime.fromtimestamp(unix_seconds, tz=UTC)
 
 
 def _sqlite_uri(path: Path) -> str:

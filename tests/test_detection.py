@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -15,7 +15,7 @@ def make_visit(url: str, second: int = 0, title: str = "") -> Visit:
     return Visit(
         url=url,
         title=title,
-        visit_time=datetime.fromtimestamp(second, tz=timezone.utc),
+        visit_time=datetime.fromtimestamp(second, tz=UTC),
         visit_time_raw=(CHROME_EPOCH_OFFSET + second) * 1_000_000,
         transition_type="LINK",
         visit_count=1,

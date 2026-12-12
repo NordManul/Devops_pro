@@ -36,6 +36,7 @@ def load_model():
 
 def classify(url: str, pipeline) -> dict:
     import pandas as pd
+
     from browser_threat_detector.features.url_features import extract_url_features
 
     features = extract_url_features(url)

@@ -44,7 +44,7 @@ jobs:
         run: python -m pip check
 
       - name: Run Ruff
-        run: python -m ruff check --config ruff.toml api src/browser_threat_detector/analysis src/browser_threat_detector/features/url_features.py src/browser_threat_detector/ingestion/history_reader.py tests/test_history_api.py tests/test_readiness.py scripts/ci/smoke_compose.py
+        run: python -m ruff check --output-format=github .
 
       - name: Run tests with coverage
         id: tests
