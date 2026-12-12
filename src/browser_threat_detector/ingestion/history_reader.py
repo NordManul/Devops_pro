@@ -224,9 +224,7 @@ def read_history(
             ) from exc
         # Файл недоступен (нет прав, путь исчез) — повтор не поможет.
         if "unable to open" in message:
-            raise HistoryCorrupted(
-                f"Не удалось открыть файл истории: {exc}"
-            ) from exc
+            raise HistoryCorrupted(f"Не удалось открыть файл истории: {exc}") from exc
         raise HistoryCorrupted(f"Ошибка чтения базы истории: {exc}") from exc
     except sqlite3.DatabaseError as exc:
         raise HistoryCorrupted(f"База истории повреждена: {exc}") from exc

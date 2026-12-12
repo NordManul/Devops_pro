@@ -94,6 +94,7 @@ def mock_playwright(monkeypatch):
 
 def _get_module():
     from browser_threat_detector.rules import collect_seed_traffic
+
     return collect_seed_traffic
 
 
@@ -128,7 +129,9 @@ def test_domain_skipped_after_reaching_target(mock_playwright, tmp_path):
         for _ in range(5):
             m.collect_traffic(["example.com"], status, status_path, target_visits=5)
 
-        stats_sixth_run = m.collect_traffic(["example.com"], status, status_path, target_visits=5)
+        stats_sixth_run = m.collect_traffic(
+            ["example.com"], status, status_path, target_visits=5
+        )
 
     assert stats_sixth_run["attempted"] == 0
     assert stats_sixth_run["already_complete"] == 1
@@ -185,7 +188,9 @@ def test_multiple_domains_independent_progress(mock_playwright, tmp_path):
     status_path = str(tmp_path / "status.json")
 
     with patch("time.sleep"):
-        stats = m.collect_traffic(["good.com", "bad.com"], status, status_path, target_visits=5)
+        stats = m.collect_traffic(
+            ["good.com", "bad.com"], status, status_path, target_visits=5
+        )
 
     assert m.count_successful_visits(status["good.com"]) == 1
     assert m.count_successful_visits(status["bad.com"]) == 0

@@ -163,6 +163,9 @@ Ruff проверяет код REST-сервиса, тесты и скрипт �
 ошибок Python, потенциальных дефектов и упрощения кода. Локально запустите
 `python -m ruff check .`. В GitHub Actions нарушения отображаются
 как аннотации с указанием файла и строки.
+Шаг **Check Python formatting** проверяет тот же набор файлов.
+Локально выполните `python -m ruff format --check .` для проверки
+или `python -m ruff format .` для применения форматирования.
 В [демонстрационном PR](https://github.com/NordManul/Devops_pro/pull/1)
 сохранены публичные запуски с воспроизведением ошибки multipart и её исправлением.
 [Красный CI](https://github.com/NordManul/Devops_pro/actions/runs/48019604506) ·

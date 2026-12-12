@@ -33,7 +33,11 @@ class URLModel:
 
         ngrams = {}
         for gram, (idf, coefficient) in data["ngrams"].items():
-            if not (3 <= len(gram) <= 5 and 0 < idf < math.inf and math.isfinite(coefficient)):
+            if not (
+                3 <= len(gram) <= 5
+                and 0 < idf < math.inf
+                and math.isfinite(coefficient)
+            ):
                 raise ValueError("Invalid URL model weights")
             ngrams[gram] = (idf, coefficient)
         if not ngrams:
@@ -43,7 +47,7 @@ class URLModel:
     def score_url(self, url: str) -> float:
         normalized = _WHITESPACE.sub(" ", url.lower())
         counts = Counter(
-            normalized[start:start + size]
+            normalized[start : start + size]
             for size in (3, 4, 5)
             for start in range(len(normalized) - size + 1)
         )

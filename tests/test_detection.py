@@ -100,7 +100,7 @@ def test_suspicious_url_is_marked_for_review_without_model(url, expected_signal)
 
     payload = analyze_history(result)
 
-    event, = payload["events"]
+    (event,) = payload["events"]
     assert expected_signal in event["signals"]
     assert event["verdict"] == "review"
     assert event["phishing_probability"] is None
@@ -124,7 +124,7 @@ def test_model_score_at_threshold_requires_review(
 
     payload = analyze_history(result, model, threshold=threshold)
 
-    event, = payload["events"]
+    (event,) = payload["events"]
     assert event["phishing_probability"] == 0.5
     assert event["verdict"] == expected_verdict
     assert payload["summary"]["suspicious_count"] == suspicious_count

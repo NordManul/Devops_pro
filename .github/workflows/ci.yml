@@ -46,6 +46,9 @@ jobs:
       - name: Run Ruff
         run: python -m ruff check --output-format=github .
 
+      - name: Check Python formatting
+        run: python -m ruff format --check --output-format=github .
+
       - name: Run tests with coverage
         id: tests
         run: |
