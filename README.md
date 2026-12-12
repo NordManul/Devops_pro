@@ -45,9 +45,9 @@ Compose запускает API, Prometheus и Grafana. Для запуска т�
 
 ### Запуск опубликованного образа
 
-Публичный образ `v1.1.0` содержит новый экран анализа, встроенную модель, API и метрики на коммите `31a969c`.
+Публичный образ `v1.1.1` содержит новый экран анализа, встроенную модель, API и метрики на коммите `d6407ce`.
 Команды скачивания по digest, запуска и проверки приведены в разделе о
-[публичном Docker-образе v1.1.0](REPORT.md#публичный-docker-образ-v110).
+[публичном Docker-образе v1.1.1](REPORT.md#публичный-docker-образ-v111).
 
 Для новых версий [workflow релиза](.github/workflows/release.yml) запускает полный
 [CI](.github/workflows/ci.yml) на коммите релизного тега. Сборка начинается
@@ -201,7 +201,7 @@ Bandit блокирует CI при высокой серьёзности. `pip-
 
 ## Мониторинг и нагрузочные сценарии
 
-В Grafana автоматически доступны источник Prometheus и дашборд «ML-Project-Logs — API».
+В Grafana автоматически доступны источник Prometheus и дашборд «Devops_pro — API».
 Prometheus собирает метрики анализатора с `/metrics`. Откройте Prometheus и выполните
 запрос `up{job="app"}`. Значение `1` означает, что Prometheus получает метрики API.
 `api_http_request_duration_seconds` измеряет полный HTTP-запрос.
@@ -229,13 +229,15 @@ Prometheus собирает метрики анализатора с `/metrics`.
 и флага `truncated=false`. Для проверки файла на 10 000 посещений запустите API
 с `HISTORY_MAX_ROWS=10000` и передайте `-JexpectedVisits=10000`.
 
-Стенд для замеров на опубликованном `v1.1.0` запускается отдельным проектом Compose:
+Стенд для замеров на опубликованном `v1.1.1` запускается отдельным проектом Compose:
 
 ```bash
 docker compose -p devops-pro-bench -f docker-compose.yml -f load-tests/compose.benchmark.yml up -d --no-build --wait
 ```
 
 В этом стенде API доступен на `18080`, Prometheus на `19091`, Grafana на `13000`.
+В дашборде по умолчанию показаны последние 30 минут, обновление раз в 30 секунд.
+Для сохранения доказательств выберите абсолютное время замера из `summary.json`.
 Сценарию загрузки передайте `-Jport=18080`. Для остановки используйте те же
 параметры `-p` и `-f` с командой `down`.
 
@@ -244,7 +246,7 @@ docker compose -p devops-pro-bench -f docker-compose.yml -f load-tests/compose.b
 ```bash
 python load-tests/run_benchmark.py \
   --jmeter-home /path/to/apache-jmeter-5.6.3 \
-  --out ../devops-pro-benchmark-v1.1.0
+  --out ../devops-pro-benchmark-v1.1.1
 ```
 
 По умолчанию выполняются три раунда с нагрузкой 1, 5 и 10 потоков. Каждый замер
@@ -262,7 +264,7 @@ PROMETHEUS_HOST_PORT=19090 docker compose up -d --build --wait
 Откройте [Prometheus на порту 19090](http://127.0.0.1:19090) и передайте
 `-JprometheusPort=19090` сценарию проверки Prometheus.
 
-[Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md) · [Приёмка v1.1.0](REPORT.md#приёмка-v110)
+[Сценарии JMeter](load-tests/) · [Отчёт по DevOps](REPORT.md) · [Приёмка v1.1.1](REPORT.md#приёмка-v111)
 
 ### Проверка оповещения о сбое API
 

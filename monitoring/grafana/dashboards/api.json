@@ -510,9 +510,9 @@
     "tags": [],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-5m",
+      "from": "now-30m",
       "to": "now",
-      "autoRefresh": "",
+      "autoRefresh": "30s",
       "autoRefreshIntervals": [
         "5s",
         "10s",
@@ -528,7 +528,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "ML-Project-Logs — API",
+    "title": "Devops_pro — API",
     "variables": [],
     "preferences": {
       "layout": {
