@@ -282,6 +282,33 @@ PROMETHEUS_HOST_PORT=19090 docker compose up -d --build --wait
 GitHub Actions автоматически проверяет срабатывание и закрытие оповещения
 на отдельном Compose-стенде. [Правило Grafana](monitoring/grafana/provisioning/alerting/api-availability.yml)
 
+## Трассировка в Jaeger
+
+Дополнительный стенд собирает приложение локально с OpenTelemetry. Для него используется
+отдельная цель `tracing` из [Dockerfile](Dockerfile) и отдельный проект Compose.
+Опубликованный образ `v1.1.1` можно запускать по основной инструкции.
+
+```bash
+docker compose -p devops-pro-tracing -f docker-compose.yml -f docker-compose.tracing.yml up -d --build --wait
+curl -fsS -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:18081/api/analyze
+```
+
+Откройте [Jaeger](http://127.0.0.1:16686/), выберите сервис `devops-pro-api`
+и нажмите **Find Traces**. После экспорта, который занимает несколько секунд,
+откройте трассу `POST /api/analyze`. В ней видны участки
+`history.copy_upload`, `history.read_sqlite` и `history.analyze`.
+Prometheus доступен на `19092`, Grafana на `13001`. Порты обычного стенда остаются
+свободны для его отдельного запуска.
+
+Для остановки выполните:
+
+```bash
+docker compose -p devops-pro-tracing -f docker-compose.yml -f docker-compose.tracing.yml down
+```
+
+Jaeger хранит трассы этого стенда в памяти. После остановки их можно
+воссоздать повторной загрузкой файла.
+
 ## Сценарий показа
 
 1. Откройте экран анализа и нажмите **Открыть демо**. В сводке будет 3 посещения,
