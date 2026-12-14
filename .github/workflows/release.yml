@@ -43,7 +43,7 @@ jobs:
           fi
           echo "CI verified source commit $revision"
 
-          docker build --pull \
+          docker build --pull --target tracing \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.version=${version#v}" \
             --label "org.opencontainers.image.revision=$revision" \
@@ -84,6 +84,12 @@ jobs:
           path: ${{ runner.temp }}/release-jmeter
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Verify the image exports a trace to Jaeger
+        timeout-minutes: 5
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+        run: python scripts/ci/smoke_tracing.py "$IMAGE:$GITHUB_REF_NAME"
 
       - name: Publish the tested image to GHCR
         id: push
@@ -134,11 +140,12 @@ jobs:
           test "$actual_revision" = "$REVISION"
           test "$actual_version" = "${GITHUB_REF_NAME#v}"
           bash scripts/ci/smoke_image.sh "$IMAGE_REF"
+          python scripts/ci/smoke_tracing.py "$IMAGE_REF"
 
           {
             echo '## Verified Docker image'
             printf -- '- Git tag: `%s`\n- Source commit: `%s`\n- Registry reference: `%s`\n' "$GITHUB_REF_NAME" "$REVISION" "$IMAGE_REF"
             printf -- '- Source revision tag: `%s:sha-%s`\n' "${IMAGE_REF%@*}" "$REVISION"
             printf -- '- Pull command: `docker pull %s`\n' "$IMAGE_REF"
-            echo '- Runtime checks: UID 10001, dashboard, health, demo, history upload and metrics.'
+            echo '- Runtime checks: UID 10001, dashboard, health, demo, history upload, metrics and trace export to Jaeger.'
           } >> "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@
 
 Devops_pro — локальный REST-сервис на Python и FastAPI для анализа копии истории Chromium. Пользователь загружает SQLite-файл `History` или открывает синтетическое демо и получает календарь посещений, категории доменов и список адресов для ручной проверки. Встроенная модель оценивает URL локально.
 
-Версия для сдачи — **`v1.1.1`**, коммит [`d6407ce`](https://github.com/NordManul/Devops_pro/commit/d6407ce90aa73f0697bf955f2137050fb73a4c66). [Релизный запуск GitHub Actions](https://github.com/NordManul/Devops_pro/actions/runs/48981522006) подтвердил полный CI, проверку нагрузки перед публикацией и запуск скачанного образа. [Полная серия JMeter на опубликованном образе](#полная-серия-на-v111) повторена отдельно.
+Полную нагрузочную серию выполнили на образе **`v1.1.1`**, собранном из коммита [`d6407ce`](https://github.com/NordManul/Devops_pro/commit/d6407ce90aa73f0697bf955f2137050fb73a4c66). [Релизный запуск GitHub Actions](https://github.com/NordManul/Devops_pro/actions/runs/48981522006) подтвердил полный CI, проверку нагрузки перед публикацией и запуск скачанного образа. [Полная серия JMeter на опубликованном образе](#полная-серия-на-v111) повторена отдельно.
 
 ## Обязательные требования ТЗ
 
@@ -48,6 +48,23 @@ curl -fsS -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:8000/api/ana
 Сбой автопроверки показан отдельной парой запусков с тестом multipart-загрузки. [Сбой](https://github.com/NordManul/Devops_pro/actions/runs/48019604506) · [Исправление](https://github.com/NordManul/Devops_pro/actions/runs/48019742804)
 
 Gitleaks просматривает историю и маскирует возможные совпадения. Правила Git и Docker исключают локальные данные и известные шаблоны файлов с секретами. Bandit и `pip-audit` проверяют код и Python-зависимости. В запуске релиза Bandit сообщил об отсутствии замечаний высокой серьёзности, а `pip-audit` — об отсутствии известных уязвимостей в проверенных зависимостях. [Правила Git](.gitignore) · [Правила Docker](.dockerignore) · [Лог security](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150655266923)
+
+## Опубликованный стенд с трассировкой
+
+Для версии `v1.2.0` релизный workflow собирает образ с OpenTelemetry. Перед
+публикацией workflow проверяет загрузку истории с JMeter, затем поднимает
+образ вместе с Jaeger и проверяет родительский спан HTTP-запроса и три
+дочерних этапа анализа. После публикации эти этапы проверяются повторно
+на образе, скачанном по digest. [Релизный workflow](.github/workflows/release.yml)
+
+Из корня репозитория запустите приложение из GHCR вместе с мониторингом:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.release.yml up -d --no-build --wait
+```
+
+[Инструкция](README.md#запуск-опубликованного-стенда-с-jaeger) ·
+[Конфигурация Compose](docker-compose.release.yml)
 
 ## Публичный Docker-образ v1.1.1
 

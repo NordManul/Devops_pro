@@ -26,6 +26,9 @@ COPY requirements-tracing.txt .
 RUN python -m pip install --no-cache-dir -r requirements-tracing.txt \
     && python -m pip check
 USER app:app
+ENV OTEL_TRACES_EXPORTER=none \
+    OTEL_METRICS_EXPORTER=none \
+    OTEL_LOGS_EXPORTER=none
 CMD ["opentelemetry-instrument", "python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 FROM runtime AS app
