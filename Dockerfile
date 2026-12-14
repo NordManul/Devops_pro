@@ -1,4 +1,4 @@
-FROM python:3.13-slim
+FROM python:3.13-slim AS runtime
 
 WORKDIR /app
 
@@ -19,3 +19,13 @@ USER app:app
 
 EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+FROM runtime AS tracing
+USER root
+COPY requirements-tracing.txt .
+RUN python -m pip install --no-cache-dir -r requirements-tracing.txt \
+    && python -m pip check
+USER app:app
+CMD ["opentelemetry-instrument", "python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+FROM runtime AS app

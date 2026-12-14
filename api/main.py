@@ -7,7 +7,7 @@ import os
 import pickle
 import shutil
 import tempfile
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from http import HTTPStatus
 from pathlib import Path
 
@@ -34,6 +34,13 @@ DEFAULT_MAX_ROWS = 5000
 MULTIPART_OVERHEAD = 64 * 1024
 logger = logging.getLogger(__name__)
 
+try:
+    from opentelemetry import trace
+except ImportError:
+    tracer = None
+else:
+    tracer = trace.get_tracer(__name__)
+
 
 class BodyTooLarge(MultiPartException):
     pass
@@ -55,12 +62,22 @@ async def _limited_body(request: Request, limit: int):
         yield chunk
 
 
+def _history_span(name: str):
+    if tracer is None:
+        return nullcontext()
+    return tracer.start_as_current_span(
+        name, record_exception=False, set_status_on_exception=False
+    )
+
+
 def _analyze_path(
     path, mode, filename, model, threshold, max_rows, max_bytes, duration
 ):
     with duration.labels(mode=mode).time():
-        result = read_history(path, max_rows=max_rows, max_bytes=max_bytes)
-        payload = analyze_history(result, model, threshold=threshold)
+        with _history_span("history.read_sqlite"):
+            result = read_history(path, max_rows=max_rows, max_bytes=max_bytes)
+        with _history_span("history.analyze"):
+            payload = analyze_history(result, model, threshold=threshold)
     payload["source"] = {
         "filename": filename,
         "size_bytes": path.stat().st_size,
@@ -72,7 +89,7 @@ def _analyze_path(
 def _analyze_upload(upload, model, threshold, max_rows, max_bytes, duration):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "upload.sqlite"
-        with path.open("wb") as target:
+        with _history_span("history.copy_upload"), path.open("wb") as target:
             shutil.copyfileobj(upload.file, target)
         return _analyze_path(
             path,

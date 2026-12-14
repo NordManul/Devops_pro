@@ -1,6 +1,7 @@
 **
 !Dockerfile
 !requirements-api.txt
+!requirements-tracing.txt
 !api/
 !api/*.py
 !models/
