@@ -1,0 +1,13 @@
+services:
+  app:
+    extends:
+      file: docker-compose.tracing.yml
+      service: app
+    pull_policy: build
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  jaeger:
+    extends:
+      file: docker-compose.tracing.yml
+      service: jaeger
