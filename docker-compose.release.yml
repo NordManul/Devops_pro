@@ -1,0 +1,13 @@
+services:
+  app:
+    extends:
+      file: docker-compose.override.yml
+      service: app
+    build: !reset null
+    image: ${DEVOPS_PRO_IMAGE:-ghcr.io/nordmanul/devops_pro:v1.2.0}
+    pull_policy: missing
+
+  jaeger:
+    extends:
+      file: docker-compose.override.yml
+      service: jaeger
