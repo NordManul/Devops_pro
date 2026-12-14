@@ -14,7 +14,7 @@ Devops_pro — локальный REST-сервис на Python и FastAPI дл�
 | 4 | Минимум два HTTP-эндпоинта, включая `/health` | Проверены `GET /health`, `GET /api/demo` и `POST /api/analyze`. [Примеры запросов](README.md#api) · [Тесты API](tests/test_history_api.py) · [Проверка образа](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150656283270) |
 | 5 | CI при push и PR в `main` | Успешные запуски [на PR №16](https://github.com/NordManul/Devops_pro/actions/runs/48980518613), [после слияния](https://github.com/NordManul/Devops_pro/actions/runs/48980847698) и [на релизном теге](https://github.com/NordManul/Devops_pro/actions/runs/48981522006). [Workflow](.github/workflows/ci.yml) |
 | 6 | Статический анализ кода | Ruff проверяет код сервиса и тесты по расширенному набору правил. Отдельный шаг проверяет форматирование. [Настройки](ruff.toml) · [Code quality](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150655266940) |
-| 7 | Запуск через Docker Compose одной командой | Команда из README запускает API, Prometheus и Grafana. [Compose](docker-compose.yml) · [Инструкция](README.md#docker-compose) · [Проверка стенда](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150655374869) |
+| 7 | Запуск через Docker Compose одной командой | Команда из README запускает API, Prometheus, Grafana и Jaeger. [Базовый Compose](docker-compose.yml) · [Трассировка по умолчанию](docker-compose.override.yml) · [Инструкция](README.md#docker-compose) · [Проверка стенда релиза v1.1.1](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150655374869) |
 | 8 | Версионированный образ контейнера | Образ `v1.1.1` и тег с SHA исходников опубликованы с одинаковым digest. [Реестр GHCR](https://github.com/NordManul/Devops_pro/pkgs/container/devops_pro) · [Публикация](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150656028144) · [Скачивание и запуск](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150656283270) |
 | 9 | Метрики Prometheus и дашборд Grafana | CI подтвердил появление счётчика и гистограммы после загрузки, наличие панелей Grafana и рабочий источник данных. [Prometheus](monitoring/prometheus.yml) · [Дашборд](monitoring/grafana/dashboards/api.json) · [Лог проверки](https://github.com/NordManul/Devops_pro/actions/runs/48981522006/job/150655374869) · [Скриншот Grafana v1.1.1](docs/screenshots/grafana-api-dashboard-v1.1.1.png) |
 | 10 | Нагрузочное тестирование с отчётом | Полная серия на v1.1.1 и короткая проверка перед публикацией. [Таблица и вывод](#полная-серия-на-v111) · [Измерения](load-tests/results/v1.1.1/) |
@@ -28,10 +28,10 @@ Devops_pro — локальный REST-сервис на Python и FastAPI дл�
 Из корня репозитория запустите стенд:
 
 ```bash
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
 
-[Приложение](http://127.0.0.1:8000/) доступно на порту 8000, [Swagger UI](http://127.0.0.1:8000/docs) на `/docs`, [Prometheus](http://127.0.0.1:9090/) на 9090 и [Grafana](http://127.0.0.1:3000/) на 3000.
+[Приложение](http://127.0.0.1:8000/) доступно на порту 8000, [Swagger UI](http://127.0.0.1:8000/docs) на `/docs`, [Prometheus](http://127.0.0.1:9090/) на 9090, [Grafana](http://127.0.0.1:3000/) на 3000 и [Jaeger](http://127.0.0.1:16686/) на 16686.
 
 ```bash
 curl -fsS http://127.0.0.1:8000/health
@@ -109,12 +109,12 @@ JMeter 5.6.3 в задании `publish` загрузил синтетическ
 
 ## Трассировка запросов в Jaeger
 
-Для трассировки добавлен [отдельный стенд Docker Compose](docker-compose.tracing.yml).
-Он собирает локальное приложение с OpenTelemetry. При загрузке истории FastAPI
-создаёт трассу `POST /api/analyze`, а OpenTelemetry отправляет её в Jaeger
-по OTLP/HTTP. Этот стенд запускается отдельно от опубликованного `v1.1.1`.
+Обычный запуск Docker Compose автоматически подхватывает [конфигурацию трассировки](docker-compose.override.yml)
+и запускает Jaeger вместе с приложением, Prometheus и Grafana. При загрузке истории
+OpenTelemetry создаёт трассу `POST /api/analyze` и отправляет её в Jaeger по OTLP/HTTP.
+Локальный стенд собирается из исходников. Для полной серии замеров использован опубликованный `v1.1.1`.
 
-**Проверка на локальном стенде.** Jaeger получил трассу
+**Проверка на отдельном стенде трассировки.** Jaeger получил трассу
 `2d357e947e233ba1d1aeea2b3427c7f9` сервиса `devops-pro-api`
 14 декабря 2026 года в 13:34:21 МСК. API вернул HTTP 200.
 Перед проверкой `/health` на порту `18081` подтвердил, что модель загружена.
@@ -137,8 +137,8 @@ JMeter 5.6.3 в задании `publish` загрузил синтетическ
 **Как повторить.** Запустите стенд из корня проекта и отправьте синтетическую базу.
 
 ```bash
-docker compose -p devops-pro-tracing -f docker-compose.yml -f docker-compose.tracing.yml up -d --build --wait
-curl -fsS -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:18081/api/analyze
+docker compose up -d --wait
+curl -fsS -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:8000/api/analyze
 ```
 
 Откройте [Jaeger](http://127.0.0.1:16686/), выберите `devops-pro-api`
@@ -152,7 +152,7 @@ curl -fsS -F "file=@data/demo/demo_history.sqlite" http://127.0.0.1:18081/api/an
 3. Поднять стенд, открыть демо и загрузить синтетический файл. Проверить `/health`, `up{job="app"}` и увеличение счётчика загрузок после опроса Prometheus. [Команды запуска](#запуск-и-проверка-api) · [Сценарий интерфейса](README.md#сценарий-показа)
 4. Показать таблицу полной серии и дашборд Grafana за тот же интервал, затем открыть пару JTL и Prometheus для одного измерения. [Пример прогона](load-tests/results/v1.1.1/round-01-users-01/) · [Все результаты](#полная-серия-на-v111)
 
-5. На отдельном стенде открыть Jaeger и показать, сколько заняли копирование файла, чтение SQLite и анализ. [Трассировка](#трассировка-запросов-в-jaeger)
+5. Открыть Jaeger и показать, сколько заняли копирование файла, чтение SQLite и анализ. [Трассировка](#трассировка-запросов-в-jaeger)
 
 ## Условия воспроизведения
 
