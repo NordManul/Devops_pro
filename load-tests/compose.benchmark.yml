@@ -1,7 +1,10 @@
 services:
   app:
+    extends:
+      file: docker-compose.release.yml
+      service: app
     build: !reset null
-    image: ghcr.io/nordmanul/devops_pro@sha256:749a1f4d27a93012c646a91c54985238609ed69c454bd3d6aa72f7880e004178
+    image: ghcr.io/nordmanul/devops_pro@sha256:d5ac9c9109ff0cd90cdf14c1107fcca65ba722083281bb2965a86b351357f9e2
     ports: !override
       - "127.0.0.1:18080:8000"
 
@@ -12,3 +15,10 @@ services:
   grafana:
     ports: !override
       - "127.0.0.1:13000:3000"
+
+  jaeger:
+    extends:
+      file: docker-compose.release.yml
+      service: jaeger
+    ports: !override
+      - "127.0.0.1:16687:16686"
